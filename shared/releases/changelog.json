@@ -57,6 +57,13 @@
   },
   {
     "platform": "desktop",
+    "version": "0.3.15-alpha.0",
+    "date": "2026-11-30",
+    "channel": "development",
+    "notes": "Support pane links\n\n• The Discord button in Feedback / Support opens a new invite link. The old one had expired.\n• PayPal is no longer one of the support options. GitHub Sponsors and Buy Me a Coffee remain."
+  },
+  {
+    "platform": "desktop",
     "version": "0.3.14-alpha.0",
     "date": "2026-11-23",
     "channel": "development",
