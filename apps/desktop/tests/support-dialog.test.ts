@@ -30,8 +30,8 @@ beforeEach(() => {
 });
 
 describe('support dialog', () => {
-  it('uses the bundled 2.0.0 content with Support wording', () => {
-    expect(manifest.version).toBe('2.0.0');
+  it('uses the bundled 2.0.2 content with Support wording', () => {
+    expect(manifest.version).toBe('2.0.2');
     expect(manifest.schemaVersion).toBe(2);
     expect(content.schemaVersion).toBe(2);
     expect(content.title).toBe('Feedback / Support');
@@ -41,8 +41,9 @@ describe('support dialog', () => {
     expect(screen.getByText(content.donationText)).toBeTruthy();
     expect(screen.getByText(content.intro.replaceAll('{appName}', 'DazeDev'))).toBeTruthy();
     expect(container.textContent).not.toMatch(/donat/i);
-    expect(container.textContent).toMatch(/Support with PayPal/);
-    expect(container.querySelector('[data-component-version="2.0.0"]')).toBeTruthy();
+    expect(container.textContent).not.toMatch(/PayPal/i);
+    expect(content.platforms.map((platform) => platform.id)).toEqual(['github', 'buymeacoffee']);
+    expect(container.querySelector('[data-component-version="2.0.2"]')).toBeTruthy();
   });
 
   it('shows the version, with the update and feedback buttons on one row', async () => {

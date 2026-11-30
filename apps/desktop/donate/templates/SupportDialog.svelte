@@ -92,24 +92,10 @@
             class="donation-button"
             class:github-button={platform.id === 'github'}
             class:coffee-button={platform.id === 'buymeacoffee'}
-            class:paypal-button={platform.id === 'paypal'}
             onclick={() => void visit(platform.url)}
           >
-            {#if platform.id === 'paypal'}
-              <span
-                class="paypal-mark"
-                style:--paypal-mark={`url("${artwork[platform.icon]}")`}
-                aria-hidden="true"
-              ></span>
-              <span
-                >{platform.label.slice(0, -6)}<strong class="paypal-wordmark"
-                  >Pay<span>Pal</span></strong
-                ></span
-              >
-            {:else}
-              <img src={artwork[platform.icon]} alt="" aria-hidden="true" />
-              <span>{platform.label}</span>
-            {/if}
+            <img src={artwork[platform.icon]} alt="" aria-hidden="true" />
+            <span>{platform.label}</span>
           </button>
           <div class="donation-notes">
             {#each platform.notes as note}
@@ -258,7 +244,7 @@
   }
   .support-buttons {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
   /* Each option spans a button row and a notes row, so every button in a row
@@ -292,8 +278,7 @@
     overflow-wrap: anywhere;
     border: 1px solid transparent;
   }
-  .donation-button img,
-  .paypal-mark {
+  .donation-button img {
     width: 20px;
     height: 20px;
     object-fit: contain;
@@ -308,24 +293,6 @@
     color: #111;
     background: #ffdd00;
     border-color: #e1c400;
-  }
-  .support-buttons .paypal-button {
-    color: #003087;
-    background: #ffc439;
-    border-color: #e4ad25;
-    border-radius: 24px;
-  }
-  .paypal-mark {
-    background: #003087;
-    mask: var(--paypal-mark) center / contain no-repeat;
-  }
-  .paypal-wordmark {
-    font-size: 17px;
-    font-style: italic;
-    white-space: nowrap;
-  }
-  .paypal-wordmark span {
-    color: #0070ba;
   }
   .support-buttons .donation-button:hover {
     filter: brightness(0.93);
