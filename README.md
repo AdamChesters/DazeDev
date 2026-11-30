@@ -46,7 +46,7 @@ I got tired of typing The Lord of the Rings into agents [(seriously, I proved it
 Frontier voice is a later research topic. Provider access, subscription eligibility,
 privacy, latency and cost need to be established before a feature is proposed.
 
-**macOS and Linux testers wanted.** [Join us on Discord](https://discord.gg/fs4WyaQPA).
+**macOS and Linux testers wanted.** [Join us on Discord](https://discord.gg/m8VUNWU3PP).
 
 In-app feedback goes straight to our Slack. Ask, get.
 
@@ -59,7 +59,7 @@ Built with Tauri, Svelte, xterm.js, russh and the projects in [Licenses and cred
 ## Feedback and support
 
 <p align="center">
-  <a href="https://discord.gg/fs4WyaQPA"><img src="assets/support/social-discord.svg" width="38" height="38" alt="Discord" title="Discord"></a>
+  <a href="https://discord.gg/m8VUNWU3PP"><img src="assets/support/social-discord.svg" width="38" height="38" alt="Discord" title="Discord"></a>
   <a href="https://www.reddit.com/r/AdamChsLab/"><img src="assets/support/social-reddit.svg" width="38" height="38" alt="Reddit" title="Reddit"></a>
   <a href="https://github.com/AdamChesters"><img src="assets/support/social-github.svg" width="38" height="38" alt="GitHub" title="GitHub"></a>
   <a href="https://www.linkedin.com/in/adamchesters/"><img src="assets/support/social-linkedin.svg" width="38" height="38" alt="LinkedIn" title="LinkedIn"></a>
