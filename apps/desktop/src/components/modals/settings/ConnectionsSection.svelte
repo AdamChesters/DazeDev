@@ -9,9 +9,9 @@
     connections = $bindable(),
     device = $bindable(),
     disconnectHost,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- write-only $bindable prop
+
     modal = $bindable(),
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- write-only $bindable prop
+
     newHost = $bindable(),
     settingsHost,
     task,
@@ -42,22 +42,28 @@
         onclick={() => {
           newHost = { ...h, nativeShell: h.nativeShell || 'powershell' };
           modal = 'host';
-        }}>Edit</button
-      ><button
+        }}
+      >
+        Edit
+      </button><button
         onclick={() =>
           void task(async () => {
             await disconnectHost(h.id);
             connections[h.id] = 'Disconnected';
-          })}>Disconnect</button
+          })}
       >
+        Disconnect
+      </button>
     </div>{/each}
-  {#if settingsHost}<label
-      >Clipboard access for selected host<select
+  {#if settingsHost}<label>
+      Clipboard access for selected host<select
         value={device.clipboardByHost?.[settingsHost] || device.terminal?.clipboard || 'notify'}
         onchange={(e) => {
           (device.clipboardByHost ||= {})[settingsHost] = e.currentTarget
             .value as TerminalSettings['clipboard'];
-        }}><ClipboardOptions /></select
-      ></label
-    >{/if}
+        }}
+      >
+        <ClipboardOptions />
+      </select>
+    </label>{/if}
 </details>

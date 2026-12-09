@@ -43,16 +43,19 @@
 <div class="settings-section">
   <h3>GitHub repositories</h3>
   <div class="form-row">
-    <label
-      >Account<select bind:value={form.identity}
-        ><option value="">Select account</option
-        >{#each inventories[device.activeHost]?.identities || [] as i}<option value={i.login}
-            >{i.login}</option
-          >{/each}</select
-      ></label
-    ><button disabled={!form.identity || busy} onclick={() => void task(loadGithubRepos)}
-      >Load repositories</button
-    >
+    <label>
+      Account<select bind:value={form.identity}>
+        <option value="">
+          Select account
+        </option>{#each inventories[device.activeHost]?.identities || [] as i}<option
+            value={i.login}
+          >
+            {i.login}
+          </option>{/each}
+      </select>
+    </label><button disabled={!form.identity || busy} onclick={() => void task(loadGithubRepos)}>
+      Load repositories
+    </button>
   </div>
   {#each githubRepos.filter((r) => r.full_name
       .toLowerCase()

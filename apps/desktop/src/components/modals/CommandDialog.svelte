@@ -48,8 +48,8 @@
     IDE commands control DazeDev. They are never pasted into a terminal. While listening, Enter
     finishes transcription and Escape abandons it.
   </p>
-  <label
-    >Command<textarea
+  <label>
+    Command<textarea
       bind:value={commandText}
       rows="3"
       onkeydown={(e) => {
@@ -72,8 +72,8 @@
         commandReview = null;
         commandError = '';
       }}
-      placeholder="Open four new terminals with Codex"></textarea></label
-  >
+      placeholder="Open four new terminals with Codex"></textarea>
+  </label>
   {#if voiceMode === 'command' && voiceStatus !== 'idle'}<p role="status">
       {voiceStatus === 'finishing-recording'
         ? 'Finishing recording…'
@@ -96,14 +96,18 @@
         onclick={() => {
           commandReview = null;
           commandError = '';
-        }}>Decline / edit</button
+        }}
       >
+        Decline / edit
+      </button>
       <button
         type="button"
         class="primary"
         disabled={busy || voiceStatus !== 'idle'}
-        onclick={() => void implementCommand()}>Implement</button
+        onclick={() => void implementCommand()}
       >
+        Implement
+      </button>
     </div>
   {:else}
     <div class="form-row">
@@ -111,13 +115,14 @@
         type="button"
         disabled={voiceStatus !== 'idle' && voiceStatus !== 'listening'}
         onclick={() => void task(() => record('command'))}
-        ><Mic size={15} />{voiceMode === 'command' && voiceStatus === 'listening'
+      >
+        <Mic size={15} />{voiceMode === 'command' && voiceStatus === 'listening'
           ? 'Stop and review'
-          : 'Speak command'}</button
-      >
-      <button class="primary" disabled={!commandText.trim() || busy || voiceStatus !== 'idle'}
-        >Interpret</button
-      >
+          : 'Speak command'}
+      </button>
+      <button class="primary" disabled={!commandText.trim() || busy || voiceStatus !== 'idle'}>
+        Interpret
+      </button>
     </div>
     <details>
       <summary>Command library</summary>
@@ -133,8 +138,10 @@
               commandText = command.example;
               commandReview = null;
               commandError = '';
-            }}>{command.example}<ArrowUpRight size={13} /></button
-          >{/each}
+            }}
+          >
+            {command.example}<ArrowUpRight size={13} />
+          </button>{/each}
       </div>
     </details>
   {/if}

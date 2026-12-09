@@ -1,6 +1,5 @@
 <script lang="ts">
   let {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- write-only $bindable prop
     modal = $bindable(),
     confirmPendingClose,
   }: {
@@ -16,6 +15,8 @@
 <div class="form-row">
   <button onclick={() => (modal = '')}>Cancel</button><button
     class="danger"
-    onclick={confirmPendingClose}>Close terminal</button
+    onclick={confirmPendingClose}
   >
+    Close terminal
+  </button>
 </div>

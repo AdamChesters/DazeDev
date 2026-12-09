@@ -44,9 +44,9 @@
 <div class="edit-pane" role="dialog" aria-modal="true" aria-label={title}>
   <div class="heading">
     <h3>{title}</h3>
-    <span class="count"
-      >{characters.toLocaleString()} characters{edited !== null ? ' · edited' : ''}</span
-    >
+    <span class="count">
+      {characters.toLocaleString()} characters{edited !== null ? ' · edited' : ''}
+    </span>
   </div>
   <p class="hint">{hint}</p>
   <TextEditor
@@ -58,9 +58,9 @@
   />
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   <div class="actions">
-    {#if dontAsk !== undefined}<label class="check"
-        ><input type="checkbox" bind:checked={skipNext} /> Don't ask again</label
-      >{/if}
+    {#if dontAsk !== undefined}<label class="check">
+        <input type="checkbox" bind:checked={skipNext} /> Don't ask again
+      </label>{/if}
     <span class="keys">Ctrl+Enter {submitLabel.toLowerCase()} · Esc cancel</span>
     <button class="primary" disabled={busy} onclick={submit}>{submitLabel}</button>
     {#if alternate}<button disabled={busy} onclick={alternate.run}>{alternate.label}</button>{/if}

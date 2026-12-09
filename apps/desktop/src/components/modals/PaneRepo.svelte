@@ -31,8 +31,8 @@
   } = $props();
 </script>
 
-<label
-  >Repository host<select
+<label>
+  Repository host<select
     bind:value={repoHost}
     disabled={busy}
     onchange={() => {
@@ -40,11 +40,11 @@
       void task(refreshRepoChoices);
     }}
   >
-    {#each device.hosts as h}<option value={h.id} disabled={connections[h.id] !== 'Connected'}
-        >{h.name}</option
-      >{/each}
-  </select></label
->
+    {#each device.hosts as h}<option value={h.id} disabled={connections[h.id] !== 'Connected'}>
+        {h.name}
+      </option>{/each}
+  </select>
+</label>
 <p class="hint">
   Paste the configured orientation prompt into this existing terminal. Choose a matching host if you
   have manually opened a nested SSH connection.
@@ -56,16 +56,17 @@
   warnings={repoWarnings}
   disabled={busy}
 />
-{#if repoPath}<label
-    >Prompt preview<textarea
+{#if repoPath}<label>
+    Prompt preview<textarea
       readonly
       rows="7"
-      value={promptFor({ ...repoTarget, hostId: repoHost, repo: repoPath })}></textarea></label
-  >{/if}
+      value={promptFor({ ...repoTarget, hostId: repoHost, repo: repoPath })}></textarea>
+  </label>{/if}
 <div class="form-row">
-  <button disabled={busy} onclick={() => void task(refreshRepoChoices)}>Refresh repositories</button
-  >
-  <button class="primary" disabled={busy || !repoPath} onclick={() => void task(pasteRepoPrompt)}
-    >Paste for review</button
-  >
+  <button disabled={busy} onclick={() => void task(refreshRepoChoices)}>
+    Refresh repositories
+  </button>
+  <button class="primary" disabled={busy || !repoPath} onclick={() => void task(pasteRepoPrompt)}>
+    Paste for review
+  </button>
 </div>

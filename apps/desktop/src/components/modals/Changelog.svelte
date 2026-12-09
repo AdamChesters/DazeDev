@@ -5,7 +5,7 @@
     availableUpdate,
     changelogReturn,
     historyStatus,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- write-only $bindable prop
+
     modal = $bindable(),
     releaseFilter = $bindable(),
     releaseHistory,
@@ -24,8 +24,9 @@
     <button
       aria-pressed={releaseFilter === platform}
       onclick={() => (releaseFilter = platform as typeof releaseFilter)}
-      >{platform === 'all' ? 'All' : platform === 'desktop' ? 'Desktop' : 'Mobile'}</button
     >
+      {platform === 'all' ? 'All' : platform === 'desktop' ? 'Desktop' : 'Mobile'}
+    </button>
   {/each}
 </div>
 {#if historyStatus}<p class="hint" role="status">{historyStatus}</p>{/if}

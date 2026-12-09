@@ -167,15 +167,15 @@
     }}
   >
     <h2 {title}>{title}</h2>
-    <button class:icon={docked} aria-label="New viewer" title="New viewer" onclick={onnew}
-      >{#if docked}<Plus size={16} />{:else}New viewer{/if}</button
-    >
-    <button class="icon" aria-label={full ? 'Restore viewer' : 'Expand viewer'} onclick={toggle}
-      >{#if full}<Minimize2 size={16} />{:else}<Maximize2 size={16} />{/if}</button
-    >
-    <button class="icon" aria-label="Close viewer" disabled={locked} onclick={onclose}
-      ><X size={18} /></button
-    >
+    <button class:icon={docked} aria-label="New viewer" title="New viewer" onclick={onnew}>
+      {#if docked}<Plus size={16} />{:else}New viewer{/if}
+    </button>
+    <button class="icon" aria-label={full ? 'Restore viewer' : 'Expand viewer'} onclick={toggle}>
+      {#if full}<Minimize2 size={16} />{:else}<Maximize2 size={16} />{/if}
+    </button>
+    <button class="icon" aria-label="Close viewer" disabled={locked} onclick={onclose}>
+      <X size={18} />
+    </button>
   </div>
   <div class="viewer-content">{@render children()}</div>
 </div>

@@ -66,9 +66,9 @@
 <section class="dictionary" aria-label="Dictation dictionary">
   <div class="dictionary-header">
     <h3>Dictation dictionary</h3>
-    {#if compact}<button aria-expanded={expanded} onclick={() => (expanded = !expanded)}
-        >{expanded ? 'Done' : 'Manage phrases'}</button
-      >{/if}
+    {#if compact}<button aria-expanded={expanded} onclick={() => (expanded = !expanded)}>
+        {expanded ? 'Done' : 'Manage phrases'}
+      </button>{/if}
   </div>
   {#if !compact || expanded}
     <p>
@@ -92,29 +92,30 @@
         });
       }}
     >
-      <label
-        >Heard as <textarea
+      <label>
+        Heard as <textarea
           rows="2"
           maxlength="4800"
           bind:value={aliases}
           placeholder="sample project&#10;example project"
-          required></textarea></label
-      >
+          required></textarea>
+      </label>
       <small>One phrase per line. Use full phrases, not a common word such as “road”.</small>
-      <label
-        >Write as <input
+      <label>
+        Write as <input
           maxlength="160"
           bind:value={preferred}
           placeholder="ExampleProject"
           required
-        /></label
-      >
+        />
+      </label>
       {#if aliases.trim() && preferred.trim()}<p>
           Example: “{aliases.split('\n')[0]}” → “{preferred}”
         </p>{/if}
       <div class="actions">
-        <button disabled={busy} type="submit">{id ? 'Save changes' : 'Add phrase'}</button
-        >{#if id}<button type="button" onclick={reset}>Cancel edit</button>{/if}
+        <button disabled={busy} type="submit">
+          {id ? 'Save changes' : 'Add phrase'}
+        </button>{#if id}<button type="button" onclick={reset}>Cancel edit</button>{/if}
       </div>
     </form>
     {#if error}<p role="alert">{error}</p>{/if}
@@ -133,11 +134,11 @@
             {#if versions.length > 1}<strong>Concurrent changes</strong>{/if}
             {#each versions as version}
               <div>
-                <span
-                  >{version.deleted ? 'Deleted entry' : version.preferred}{version.disabled
+                <span>
+                  {version.deleted ? 'Deleted entry' : version.preferred}{version.disabled
                     ? ' (disabled)'
-                    : ''} <small>{version.aliases.join(' / ')}</small></span
-                >
+                    : ''} <small>{version.aliases.join(' / ')}</small>
+                </span>
                 {#if versions.length === 1}<button
                     disabled={busy}
                     onclick={() =>
@@ -150,11 +151,13 @@
                           !version.disabled,
                           entryRevision(store.state.dictionary, key),
                         ),
-                      )}>{version.disabled ? 'Enable' : 'Disable'}</button
-                  >{/if}
-                <button disabled={busy} onclick={() => edit(key, version)}
-                  >{versions.length > 1 ? 'Choose and review' : 'Edit'}</button
-                >
+                      )}
+                  >
+                    {version.disabled ? 'Enable' : 'Disable'}
+                  </button>{/if}
+                <button disabled={busy} onclick={() => edit(key, version)}>
+                  {versions.length > 1 ? 'Choose and review' : 'Edit'}
+                </button>
                 <button
                   disabled={busy}
                   onclick={() =>
@@ -167,8 +170,10 @@
                         false,
                         entryRevision(store.state.dictionary, key),
                       ),
-                    )}>{versions.length > 1 ? 'Keep deleted' : 'Delete'}</button
+                    )}
                 >
+                  {versions.length > 1 ? 'Keep deleted' : 'Delete'}
+                </button>
               </div>
             {/each}
           </div>
@@ -178,8 +183,8 @@
     <details class="dictionary-sync">
       <summary>Backup and sync</summary>
       <div class="actions">
-        <button onclick={exportFile}>Export JSON</button><label class="import"
-          >Import JSON<input
+        <button onclick={exportFile}>Export JSON</button><label class="import">
+          Import JSON<input
             type="file"
             accept="application/json,.json"
             disabled={busy}
@@ -192,29 +197,32 @@
                 });
               e.currentTarget.value = '';
             }}
-          /></label
-        >
+          />
+        </label>
       </div>
-      <label
-        >Optional sync host
+      <label>
+        Optional sync host
         <select
           value={store.state.syncHost}
           disabled={busy}
           onchange={(e) => void run(() => store.setHost(e.currentTarget.value))}
         >
           <option value="">This device only</option>
-          {#each hosts as host}<option value={host.id}
-              >{host.name || host.address || host.id}</option
-            >{/each}
+          {#each hosts as host}<option value={host.id}>
+              {host.name || host.address || host.id}
+            </option>{/each}
         </select>
       </label>
       <p>
         Uses your existing SSH connection and saves a private file in that host user’s home folder.
         Each device keeps an offline copy and backup. No DazeDev cloud account.
       </p>
-      {#if store.state.syncHost}<button disabled={busy} onclick={() => void run(() => store.sync())}
-          >Check and sync</button
-        >{/if}
+      {#if store.state.syncHost}<button
+          disabled={busy}
+          onclick={() => void run(() => store.sync())}
+        >
+          Check and sync
+        </button>{/if}
     </details>
     {#if store.adoption}
       <div class="adoption">
@@ -223,19 +231,21 @@
           {Object.keys(store.adoption.entries).length} saved entries, including deletion records. Your
           local entries will merge; competing edits remain visible for review.
         </p>
-        <button disabled={busy} onclick={() => void run(() => store.sync(true))}
-          >Merge and enable sync on this device</button
-        >
-        <button disabled={busy} onclick={() => void run(() => store.setHost(''))}
-          >Keep this device separate</button
-        >
+        <button disabled={busy} onclick={() => void run(() => store.sync(true))}>
+          Merge and enable sync on this device
+        </button>
+        <button disabled={busy} onclick={() => void run(() => store.setHost(''))}>
+          Keep this device separate
+        </button>
       </div>
     {/if}
     <p role="status">{store.status}</p>
     {#if store.status.startsWith('Dictionary could not load')}<button
         disabled={busy}
-        onclick={() => void run(() => store.load(true))}>Retry loading</button
+        onclick={() => void run(() => store.load(true))}
       >
+        Retry loading
+      </button>
       <p>
         Retry after restoring the backup, or import a saved JSON dictionary. Damaged files are
         retained.

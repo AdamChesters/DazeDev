@@ -13,8 +13,10 @@
       onclick={() =>
         void openExternal(safe).catch((e) => {
           error = String(e);
-        })}>Open in browser</button
-    >{/if}
+        })}
+    >
+      Open in browser
+    </button>{/if}
   {#if error}<p role="alert">{error}</p>{/if}
 </div>
 

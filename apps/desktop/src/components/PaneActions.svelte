@@ -92,15 +92,17 @@
       class:priority-hidden={!compact || stage !== 'repo'}
       aria-hidden={!compact || stage !== 'repo'}
       inert={!compact || stage !== 'repo'}
-      >{#if repo}{@render repo()}{/if}</span
     >
+      {#if repo}{@render repo()}{/if}
+    </span>
     <span
       bind:this={sessionSlot}
       class:priority-hidden={!compact || stage === 'menu'}
       aria-hidden={!compact || stage === 'menu'}
       inert={!compact || stage === 'menu'}
-      >{#if session}{@render session()}{/if}</span
     >
+      {#if session}{@render session()}{/if}
+    </span>
   </div>
   {#if compact}
     <button
@@ -111,8 +113,10 @@
       aria-expanded={open}
       aria-controls={id}
       popovertarget={id}
-      onclick={position}>Menu</button
+      onclick={position}
     >
+      Menu
+    </button>
   {/if}
   <div
     bind:this={panel}

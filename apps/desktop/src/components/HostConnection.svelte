@@ -78,14 +78,14 @@
         void respond(credential);
       }}
     >
-      <label
-        >{label}<input
+      <label>
+        {label}<input
           type="password"
           bind:value={credential}
           autocomplete="off"
           aria-label={`${host.name} ${label}`}
-        /></label
-      >
+        />
+      </label>
       <button disabled={sending || !credential}>Continue</button>
     </form>
   {:else if authentication === 'browser'}
@@ -98,8 +98,10 @@
         } catch (e) {
           error = String(e);
         }
-      }}>Copy verification link</button
+      }}
     >
+      Copy verification link
+    </button>
   {:else if authentication === 'unsupported-target'}
     <p>
       This device runs Windows. Use the WSL/Linux device's own Tailscale name and username, with

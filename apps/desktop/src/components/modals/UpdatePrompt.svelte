@@ -54,16 +54,20 @@
   {updateStatus || updateLabel}{updateState === 'installing' ? ` ${updateProgress}%` : ''}
 </p>
 <div class="form-row">
-  <button disabled={updateState === 'installing'} onclick={closeUpdates}
-    >{availableUpdate ? 'Later' : 'Close'}</button
-  >
+  <button disabled={updateState === 'installing'} onclick={closeUpdates}>
+    {availableUpdate ? 'Later' : 'Close'}
+  </button>
   {#if desktop && clientInfo.updateSupported}<button
       disabled={updateBusy}
-      onclick={() => void checkUpdates()}>Check again</button
-    >{/if}
+      onclick={() => void checkUpdates()}
+    >
+      Check again
+    </button>{/if}
   {#if availableUpdate}<button
       class="primary"
       disabled={updateBusy || voiceStatus !== 'idle' || busy}
-      onclick={() => void installUpdate()}>Download &amp; restart</button
-    >{/if}
+      onclick={() => void installUpdate()}
+    >
+      Download &amp; restart
+    </button>{/if}
 </div>

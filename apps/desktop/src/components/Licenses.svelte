@@ -50,23 +50,25 @@
           href={item.url}
           target="_blank"
           rel="noopener noreferrer"
-          onclick={(e) => void visit(e, item.url)}>{item.name}</a
-        ><span>{item.by} · {item.license}</span>
+          onclick={(e) => void visit(e, item.url)}
+        >
+          {item.name}
+        </a><span>{item.by} · {item.license}</span>
       </li>{/each}
   </ul>
   <p class="hint">
     Parakeet: Licensed by NVIDIA Corporation under the NVIDIA Open Model License. GGUF conversions
     retain their upstream model terms.
   </p>
-  <label
-    >Full license text (available offline)<select
+  <label>
+    Full license text (available offline)<select
       value={selected}
       onchange={(e) => void read(e.currentTarget.value)}
     >
       <option value="" disabled>Select a notice</option>
       {#each paths as path}<option value={path}>{path.split('/').at(-1)}</option>{/each}
-    </select></label
-  >
+    </select>
+  </label>
   {#if loading}<p role="status">Loading notice…</p>{/if}
   {#if error}<p role="alert">{error}</p>{/if}
   {#if text}<textarea

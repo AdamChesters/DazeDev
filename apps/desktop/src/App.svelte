@@ -1102,23 +1102,26 @@
       onclick={() => {
         ui.device.sidebar = !ui.device.sidebar;
       }}
-      >{#if ui.device.sidebar}<PanelLeftClose size={17} />{:else}<PanelLeftOpen
-          size={17}
-        />{/if}</button
     >
+      {#if ui.device.sidebar}<PanelLeftClose size={17} />{:else}<PanelLeftOpen size={17} />{/if}
+    </button>
     <Brand />
     <div class="layout-actions">
       {#if panes.current}<button
           class="icon"
           aria-label="Split right"
           title="Split right"
-          onclick={() => addTerminal('right')}><Columns2 size={17} /></button
-        ><button
+          onclick={() => addTerminal('right')}
+        >
+          <Columns2 size={17} />
+        </button><button
           class="icon"
           aria-label="Split below"
           title="Split below"
-          onclick={() => addTerminal('bottom')}><Rows2 size={17} /></button
-        ><button
+          onclick={() => addTerminal('bottom')}
+        >
+          <Rows2 size={17} />
+        </button><button
           class="icon"
           aria-label="Balance layout"
           title="Balance layout"
@@ -1126,54 +1129,66 @@
             updateWorkspace({
               ...panes.current!,
               layout: balanced(ids(layoutFor(panes.current!)), panes.stageWidth),
-            })}><LayoutGrid size={17} /></button
-        ><button
+            })}
+        >
+          <LayoutGrid size={17} />
+        </button><button
           class="icon"
           aria-label="Arrange in columns"
           title="Arrange in columns"
           onclick={() =>
             updateWorkspace({ ...panes.current!, layout: columns(ids(layoutFor(panes.current!))) })}
-          ><Columns2 size={17} /></button
-        >{/if}
+        >
+          <Columns2 size={17} />
+        </button>{/if}
     </div>
     <div class="title-notification" class:error={!!ui.error}>
       {#if ui.error || ui.notice}<span
           role={ui.error ? 'alert' : 'status'}
-          title={ui.error || ui.notice}>{ui.error || ui.notice}</span
-        ><button
+          title={ui.error || ui.notice}
+        >
+          {ui.error || ui.notice}
+        </span><button
           class="icon"
           aria-label={ui.error ? 'Dismiss error' : 'Dismiss notification'}
           onclick={() => {
             if (ui.error) ui.error = '';
             else ui.notice = '';
-          }}><X size={14} /></button
-        >{/if}
+          }}
+        >
+          <X size={14} />
+        </button>{/if}
     </div>
     <div class="title-actions">
       <button
         class="icon"
         aria-label="Search terminals"
         title={`Search terminals (${appShortcut(ui.device.appShortcuts, 'search').label})`}
-        onclick={() => openTerminalSearch()}><Search size={17} /></button
+        onclick={() => openTerminalSearch()}
       >
+        <Search size={17} />
+      </button>
       {#if voiceModels.modelsLoaded && !voiceModels.ready}<button
           class="voice-setup-alert"
           onclick={() => (ui.modal = 'voice-setup')}
-          ><Download size={14} />Voice stack not set up, click here to install</button
-        >{/if}
-      <button class="quiet" onclick={() => (ui.modal = 'command')}
-        ><Command size={14} /> Commands <kbd>⌘ / Ctrl K</kbd></button
-      ><button
+        >
+          <Download size={14} />Voice stack not set up, click here to install
+        </button>{/if}
+      <button class="quiet" onclick={() => (ui.modal = 'command')}>
+        <Command size={14} /> Commands <kbd>⌘ / Ctrl K</kbd>
+      </button><button
         class="icon"
         aria-label="Cycle theme"
         title={`Theme: ${ui.device.theme || 'blue'}`}
         onclick={() => {
           const themes = ['blue', 'charcoal', 'green'] as const;
           ui.device.theme = themes[(themes.indexOf(ui.device.theme || 'blue') + 1) % themes.length];
-        }}><Palette size={17} /></button
-      ><button class="icon" aria-label="Settings" onclick={() => void task(openSettings)}
-        ><Settings size={17} /></button
+        }}
       >
+        <Palette size={17} />
+      </button><button class="icon" aria-label="Settings" onclick={() => void task(openSettings)}>
+        <Settings size={17} />
+      </button>
     </div>
   </header>
   {#if dictation.held}
@@ -1187,10 +1202,14 @@
         <button
           class="held-send"
           disabled={dictation.status !== 'idle'}
-          onclick={() => void task(sendHeldDictation)}>Send anyway</button
-        ><button onclick={copyHeldDictation}>Copy</button><button
-          onclick={() => (dictation.held = null)}>Discard</button
+          onclick={() => void task(sendHeldDictation)}
         >
+          Send anyway
+        </button><button onclick={copyHeldDictation}>Copy</button><button
+          onclick={() => (dictation.held = null)}
+        >
+          Discard
+        </button>
       </div>
     </section>
   {/if}
@@ -1203,14 +1222,16 @@
           class="new-workspace new-host"
           disabled={!ui.device.hosts.length}
           onclick={() => void connectAllHosts()}
-          ><ArrowUpRight size={16} /> Connect all hosts</button
         >
-        <button class="new-workspace new-host" onclick={addHost}><Plus size={16} /> New host</button
-        >
+          <ArrowUpRight size={16} /> Connect all hosts
+        </button>
+        <button class="new-workspace new-host" onclick={addHost}>
+          <Plus size={16} /> New host
+        </button>
         <section class="local-workspaces" aria-label="Hostless workspaces">
-          <button class="new-workspace new-host" onclick={newHostlessWorkspace}
-            ><Plus size={16} /> Hostless workspace</button
-          >
+          <button class="new-workspace new-host" onclick={newHostlessWorkspace}>
+            <Plus size={16} /> Hostless workspace
+          </button>
           {#each ui.profiles[HOSTLESS]?.workspaces || [] as w (w.id)}
             <div
               class="local-workspace-row"
@@ -1220,16 +1241,20 @@
               <button
                 data-workspace-tab={w.id}
                 onclick={() => selectWorkspace(w)}
-                title={`${w.name} · saved on this device`}>{w.name}</button
+                title={`${w.name} · saved on this device`}
               >
+                {w.name}
+              </button>
               <button
                 aria-label={`${w.name} options`}
                 onclick={() => {
                   workspaceTarget = w;
                   ui.renameValue = w.name;
                   ui.modal = 'workspace';
-                }}>⋯</button
+                }}
               >
+                ⋯
+              </button>
             </div>
           {/each}
         </section>
@@ -1319,25 +1344,30 @@
               void task(async () => {
                 await showSessions(panes.activePane || null);
               })}
-            ><TerminalIcon size={16} />
+          >
+            <TerminalIcon size={16} />
             {ui.device.hosts.find((h) => h.id === ui.device.activeHost)?.kind === 'powershell'
               ? 'PowerShell sessions'
               : 'tmux sessions'}
-            <span>{ui.inventories[ui.device.activeHost]?.sessions.length ?? '—'}</span></button
-          ><button
+            <span>{ui.inventories[ui.device.activeHost]?.sessions.length ?? '—'}</span>
+          </button><button
             onclick={() => {
               ui.modal = 'repos';
-            }}><FolderGit2 size={16} /> Repositories</button
-          ><button onclick={() => void task(() => agentPicker())}
-            ><Radio size={16} /> Install agents</button
-          ><button
+            }}
+          >
+            <FolderGit2 size={16} /> Repositories
+          </button><button onclick={() => void task(() => agentPicker())}>
+            <Radio size={16} /> Install agents
+          </button><button
             onclick={() => {
               if (dictation.status === 'idle') ui.modal = 'command';
-            }}><Mic size={16} /> Voice command</button
+            }}
           >
-          <button disabled={dictation.status !== 'idle'} onclick={openBroadcast}
-            ><Radio size={16} /> Broadcast</button
-          >
+            <Mic size={16} /> Voice command
+          </button>
+          <button disabled={dictation.status !== 'idle'} onclick={openBroadcast}>
+            <Radio size={16} /> Broadcast
+          </button>
           <button onclick={() => void task(openSettings)}><Settings size={16} /> Settings</button>
           <button
             class="update-sidebar"
@@ -1357,8 +1387,9 @@
               <HighlightEffect kind={recordingHighlight(ui.device.recordingHighlight)} />
             {/if}
             <strong>FEEDBACK / SUPPORT</strong>
-            <span class="support-sidebar-version">DazeDev {releaseVersion(clientInfo.version)}</span
-            >
+            <span class="support-sidebar-version">
+              DazeDev {releaseVersion(clientInfo.version)}
+            </span>
             <i
               class="update-dot"
               data-state={updates.available ? 'available' : updates.state}
@@ -1408,12 +1439,15 @@
             {#each panes.current.panes.filter((p) => detachedPanes.has(p.id)) as pane}
               <button
                 onclick={() => void call('terminal_window_focus', { paneId: pane.id }).catch(fail)}
-                >Show {terminalPresentation(pane, ui.paneStatus[pane.id]).name}</button
               >
+                Show {terminalPresentation(pane, ui.paneStatus[pane.id]).name}
+              </button>
               <button
                 onclick={() => void detached.dock(pane.id).catch(fail)}
-                aria-label={`Return ${pane.name} to workspace`}>Return here</button
+                aria-label={`Return ${pane.name} to workspace`}
               >
+                Return here
+              </button>
             {/each}
           </div>
         {/if}
@@ -1424,8 +1458,9 @@
                 node={layoutFor(w)}
                 onresize={(id, ratio) =>
                   updateWorkspace({ ...w, layout: resize(layoutFor(w), id, ratio) })}
-                >{#snippet pane(_id)}{/snippet}</LayoutView
               >
+                {#snippet pane(_id)}{/snippet}
+              </LayoutView>
             </div>
             {#if !ids(layoutFor(w)).filter(Boolean).length && panes.current?.id === w.id}
               <div
@@ -1442,9 +1477,9 @@
                   <small>This group is saved on this device.</small>
                 {:else}
                   Drop a terminal here or create a new terminal.
-                  <button onclick={() => addTerminal('right', { hostId: w.hostId } as Pane)}
-                    >New terminal</button
-                  >
+                  <button onclick={() => addTerminal('right', { hostId: w.hostId } as Pane)}>
+                    New terminal
+                  </button>
                 {/if}
               </div>
             {/if}
@@ -1551,8 +1586,9 @@
                     <span
                       class="terminal-type"
                       title={`${presentation.type}${presentation.model ? ' / ' + presentation.model : ''}`}
-                      >{presentation.type}</span
                     >
+                      {presentation.type}
+                    </span>
                   </div>
                   {#if p.hostId !== w.hostId}
                     <button
@@ -1571,10 +1607,10 @@
                       {#if recordingHighlight(ui.device.recordingHighlight) !== 'static'}
                         <HighlightEffect kind={recordingHighlight(ui.device.recordingHighlight)} />
                       {/if}
-                      <Server size={12} /><span
-                        >Host: {ui.device.hosts.find((h) => h.id === p.hostId)?.name ||
-                          'Unavailable'}</span
-                      >
+                      <Server size={12} /><span>
+                        Host: {ui.device.hosts.find((h) => h.id === p.hostId)?.name ||
+                          'Unavailable'}
+                      </span>
                     </button>
                   {/if}
                   <PaneActions
@@ -1597,25 +1633,32 @@
                           : 'Join or create a tmux session'}
                         aria-label={`${nativePane(p) ? 'PowerShell' : 'tmux'} sessions for ${p.name}`}
                         onclick={() => void task(() => showSessions(p))}
-                        ><TerminalIcon size={14} /> {nativePane(p) ? 'Sessions' : 'tmux'}</button
                       >
+                        <TerminalIcon size={14} />
+                        {nativePane(p) ? 'Sessions' : 'tmux'}
+                      </button>
                     {/snippet}
                     <button
                       disabled={!desktop || dictation.active}
                       title="Open this terminal in a window you can drag to another screen"
                       onclick={() => void detached.detach(p).catch(fail)}
-                      ><ArrowUpRight size={14} /> Other screen</button
                     >
+                      <ArrowUpRight size={14} /> Other screen
+                    </button>
                     <button
                       title={`Change connected host: ${ui.device.hosts.find((h) => h.id === p.hostId)?.name || 'Unavailable'}`}
                       aria-label={`Change host for ${p.name}`}
-                      onclick={() => choosePaneHost(p)}><Server size={14} /> Host</button
+                      onclick={() => choosePaneHost(p)}
                     >
+                      <Server size={14} /> Host
+                    </button>
                     <button
                       title="Upload a local file to a chosen host"
                       aria-label={`Upload file for ${p.name}`}
-                      onclick={() => openFiles(p, 'upload')}><Upload size={14} /> Upload</button
+                      onclick={() => openFiles(p, 'upload')}
                     >
+                      <Upload size={14} /> Upload
+                    </button>
 
                     {#if ui.terminalProgress[p.id]?.state}<progress
                         class="pane-progress"
@@ -1630,24 +1673,27 @@
                       aria-label={`Dictate to ${p.name}`}
                       class:active={dictation.target === p.id && dictation.status === 'listening'}
                       onclick={() => void task(() => record('dictation', p.id))}
-                      ><Mic size={14} /> Listen</button
-                    ><button
+                    >
+                      <Mic size={14} /> Listen
+                    </button><button
                       class="icon"
                       title={ui.maximize === p.id ? 'Restore pane' : 'Maximize pane'}
                       aria-label={`${ui.maximize === p.id ? 'Restore' : 'Maximize'} ${p.name}`}
                       onclick={() => (ui.maximize = ui.maximize === p.id ? '' : p.id)}
-                      >{#if ui.maximize === p.id}<Minimize2 size={14} />{:else}<Maximize2
+                    >
+                      {#if ui.maximize === p.id}<Minimize2 size={14} />{:else}<Maximize2
                           size={14}
-                        />{/if}<span class="overflow-label"
-                        >{ui.maximize === p.id ? 'Restore' : 'Maximize'}</span
-                      ></button
-                    ><button
+                        />{/if}<span class="overflow-label">
+                        {ui.maximize === p.id ? 'Restore' : 'Maximize'}
+                      </span>
+                    </button><button
                       class="icon"
                       title={p.shell ? 'Close terminal shell' : 'Close pane; keep tmux session'}
                       aria-label={`Close pane ${p.name}`}
                       onclick={() => closePane(p)}
-                      ><X size={14} /><span class="overflow-label">Close</span></button
                     >
+                      <X size={14} /><span class="overflow-label">Close</span>
+                    </button>
                   </PaneActions>
                 </div>
                 {#if tabs}<div class="terminal-tabs" role="tablist" aria-label="Terminal tabs">
@@ -1687,13 +1733,17 @@
                                 )
                                 ?.focus(),
                             );
-                          }}>{terminalPresentation(tab, ui.paneStatus[tab.id]).name}</button
-                        >{/if}
+                          }}
+                        >
+                          {terminalPresentation(tab, ui.paneStatus[tab.id]).name}
+                        </button>{/if}
                     {/each}
                     {#if w.hostId !== HOSTLESS}<button
                         aria-label="New terminal tab"
-                        onclick={() => addTerminal('right', p, true)}>+</button
-                      >{/if}
+                        onclick={() => addTerminal('right', p, true)}
+                      >
+                        +
+                      </button>{/if}
                   </div>{/if}
                 {#if !p.hideStatus || (dictation.target === p.id && dictation.active)}{@const status =
                     ui.paneStatus[p.id] || unknownStatus}
@@ -1703,7 +1753,8 @@
                       title={status.attachment === 'unknown'
                         ? 'Attachment could not be verified'
                         : `Verified ${status.attachment}`}
-                      ><i
+                    >
+                      <i
                         class:tmux={status.attachment === 'tmux'}
                         class:plain={status.attachment === 'plain'}
                       ></i>{status.attachment === 'tmux'
@@ -1712,8 +1763,8 @@
                           ? 'PowerShell'
                           : status.attachment === 'plain'
                             ? 'Plain shell'
-                            : 'Unknown'}</span
-                    >
+                            : 'Unknown'}
+                    </span>
                     {#if dictation.target === p.id && dictation.active}
                       <div
                         class="voice-status-alert recording-highlight"
@@ -1730,23 +1781,24 @@
                         <span> {dictation.statusText} </span>
                       </div>
                     {/if}
-                    <span
-                      ><FolderGit2 size={12} />{p.repo ||
+                    <span>
+                      <FolderGit2 size={12} />{p.repo ||
                         (p.shell
                           ? 'Plain terminal · no managed tmux session'
                           : nativePane(p)
                             ? 'PowerShell session'
-                            : 'tmux session')}</span
-                    ><span
+                            : 'tmux session')}
+                    </span><span
                       title={hostLabel(
                         ui.device.hosts.find((h) => h.id === p.hostId)?.name || 'Unavailable',
                         status,
                       )}
-                      >{hostLabel(
+                    >
+                      {hostLabel(
                         ui.device.hosts.find((h) => h.id === p.hostId)?.name || 'Unavailable',
                         status,
-                      )}</span
-                    >
+                      )}
+                    </span>
                   </div>{/if}
                 {#if p.error}<div class="pane-message">
                     <p>{p.error}</p>
@@ -1814,11 +1866,11 @@
                     {#if !desktop}<code>Connect a host to begin.</code>{/if}
                   </div>{/if}
                 <div class="pane-footer">
-                  <span title={ui.terminalState[p.id]}
-                    >{ui.terminalState[p.id] === 'Attached' || ui.terminalState[p.id] === 'Shell'
+                  <span title={ui.terminalState[p.id]}>
+                    {ui.terminalState[p.id] === 'Attached' || ui.terminalState[p.id] === 'Shell'
                       ? ''
-                      : ui.terminalState[p.id]}</span
-                  >
+                      : ui.terminalState[p.id]}
+                  </span>
                   <span class="spacer"></span>
                   <button
                     disabled={!['codex', 'claude', 'gemini', 'opencode'].includes(p.agent)}
@@ -1833,8 +1885,9 @@
                       title="Open Claude's live effort picker. Use when its prompt is empty and ready."
                       aria-label={`Open effort picker for ${p.name}`}
                       onclick={() => void task(() => agentMenu(p, true))}
-                      >Effort <ChevronDown size={12} /></button
-                    >{/if}
+                    >
+                      Effort <ChevronDown size={12} />
+                    </button>{/if}
                 </div>
                 {#if panes.draggingPane && panes.dropTarget?.id === p.id}<div
                     class="dock-guide"
@@ -1846,11 +1899,11 @@
                 {#if panes.dropTarget?.id === p.id}<div
                     class={`drop-preview ${panes.dropTarget.edge}`}
                   >
-                    <span
-                      >{panes.dropTarget.edge === 'center'
+                    <span>
+                      {panes.dropTarget.edge === 'center'
                         ? `${panes.dragCopy ? '+ Duplicate' : 'Move'} here`
-                        : `${panes.dragCopy ? '+ Duplicate' : 'Move'}: split ${panes.dropTarget.edge}`}</span
-                    >
+                        : `${panes.dragCopy ? '+ Duplicate' : 'Move'}: split ${panes.dropTarget.edge}`}
+                    </span>
                   </div>{/if}
               </section>{/if}{/each}
           {#each panes.viewers as viewer, index (viewer.id)}
@@ -1919,10 +1972,11 @@
                     ui.modal = 'host';
                   } else showLaunch();
                 }}
-                ><Plus size={16} />{host ? 'Start a workspace' : 'Connect your first host'}</button
-              ><button onclick={() => (ui.modal = 'command')}
-                ><Command size={16} /> Explore commands</button
               >
+                <Plus size={16} />{host ? 'Start a workspace' : 'Connect your first host'}
+              </button><button onclick={() => (ui.modal = 'command')}>
+                <Command size={16} /> Explore commands
+              </button>
             </div>
           </div>{/if}
       </div>
@@ -2043,8 +2097,9 @@
           aria-label="Close dialog"
           disabled={ui.busy || panes.filesLocked || broadcast.busy}
           onclick={() => (ui.modal = ui.modal === 'changelog' ? changelogReturn : '')}
-          ><X size={18} /></button
         >
+          <X size={18} />
+        </button>
       </div>
       {#if ui.error}<p class="inline-error" role="alert">{ui.error}</p>{/if}
       {#each Object.keys(downloadProgress) as id}<button
@@ -2054,8 +2109,9 @@
                 downloadProgress[id] = 'Cancelling';
               })
               .catch(fail)}
-          >Cancel {voiceModels.models.find((m) => m.id === id)?.name || id} download</button
-        >{/each}
+        >
+          Cancel {voiceModels.models.find((m) => m.id === id)?.name || id} download
+        </button>{/each}
       {#if (ui.modal === 'upload' || ui.modal === 'documents') && panes.filesTarget}
         <FilesDialog
           hosts={ui.device.hosts}

@@ -5,10 +5,10 @@
   let {
     attach,
     busy,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- write-only $bindable prop
+
     destroyTarget = $bindable(),
     device,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- write-only $bindable prop
+
     modal = $bindable(),
     refreshSessions,
     sessionHost,
@@ -43,15 +43,17 @@
     onclick={() =>
       void task(async () => {
         await refreshSessions(sessionHost);
-      })}><RefreshCw size={16} /></button
+      })}
   >
+    <RefreshCw size={16} />
+  </button>
 </div>
-<button class="primary" disabled={busy} onclick={() => void task(startSession)}
-  ><Plus size={16} />
+<button class="primary" disabled={busy} onclick={() => void task(startSession)}>
+  <Plus size={16} />
   {device.hosts.find((h) => h.id === sessionHost)?.kind === 'powershell'
     ? 'Create new PowerShell session'
-    : 'Create new tmux session'}</button
->
+    : 'Create new tmux session'}
+</button>
 <p class="hint">
   Joining attaches only. It never restarts the agent or sends an orientation prompt. Switching
   replaces this terminal view; existing sessions keep running. Attached views share input and
@@ -70,6 +72,8 @@
       onclick={() => {
         destroyTarget = { ...s, hostId: sessionHost };
         modal = 'destroy';
-      }}><Trash2 size={15} /></button
+      }}
     >
+      <Trash2 size={15} />
+    </button>
   </div>{:else}<p class="hint">No sessions on this host. Create a named session above.</p>{/each}

@@ -29,24 +29,25 @@
         style:color="#ffffff"
         onclick={() =>
           onChange({ background: vivid ? color.vivid : color.muted, foreground: '#ffffff' })}
-        >{color.name}</button
-      >{/each}
+      >
+        {color.name}
+      </button>{/each}
   </div>
   <div class="form-row">
-    <label
-      >Background<input
+    <label>
+      Background<input
         type="color"
         value={actual.background}
         oninput={(e) => onChange({ ...actual, background: e.currentTarget.value })}
-      /></label
-    >
-    <label
-      >Text<input
+      />
+    </label>
+    <label>
+      Text<input
         type="color"
         value={actual.foreground}
         oninput={(e) => onChange({ ...actual, foreground: e.currentTarget.value })}
-      /></label
-    >
+      />
+    </label>
   </div>
   <div class="color-preview" style:background={actual.background} style:color={actual.foreground}>
     Workspace / terminal title

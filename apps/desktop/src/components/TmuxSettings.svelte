@@ -116,25 +116,27 @@
     changed or the tmux server exits. DazeDev does not rewrite or reload host configuration.
   </p>
   <div class="form-row">
-    <label
-      >Scope<select
+    <label>
+      Scope<select
         bind:value={session}
         disabled={working}
         onchange={() => {
           windowId = '';
           void refresh();
         }}
-        ><option value="">Host defaults on this socket</option
-        >{#each snapshot?.sessions || [] as s}<option value={s.id}>Session: {s.name}</option
-          >{/each}</select
-      ></label
-    >
-    {#if session}<label
-        >Window<select bind:value={windowId} disabled={working} onchange={() => void refresh()}
-          >{#each snapshot?.windows || [] as w}<option value={w.id}>{w.name} ({w.id})</option
-            >{/each}</select
-        ></label
-      >{/if}
+      >
+        <option value="">
+          Host defaults on this socket
+        </option>{#each snapshot?.sessions || [] as s}<option value={s.id}>
+            Session: {s.name}
+          </option>{/each}
+      </select>
+    </label>
+    {#if session}<label>
+        Window<select bind:value={windowId} disabled={working} onchange={() => void refresh()}>
+          {#each snapshot?.windows || [] as w}<option value={w.id}>{w.name} ({w.id})</option>{/each}
+        </select>
+      </label>{/if}
     <button disabled={working} onclick={() => void refresh()}>Refresh</button>
   </div>
   {#if error}<p role="alert" class="error">{error}</p>{/if}
@@ -145,16 +147,16 @@
     </p>{/if}
   {#each snapshot?.options || [] as option (option.name)}
     <div class="option">
-      <label for={`tmux-${option.name}`}
-        >{labels[option.name]}
-        <small
-          >{session
+      <label for={`tmux-${option.name}`}>
+        {labels[option.name]}
+        <small>
+          {session
             ? option.kind === 'window'
               ? `Window ${windowId}`
               : 'Selected session'
-            : `${option.kind} default`}{option.inherited ? ' · inherited' : ''}</small
-        ></label
-      >
+            : `${option.kind} default`}{option.inherited ? ' · inherited' : ''}
+        </small>
+      </label>
       {#if option.unsupported}<span>Unavailable in this tmux version</span>{:else}
         <div class="controls">
           {#if option.name === 'history-limit'}<input
@@ -171,9 +173,9 @@
               id={`tmux-${option.name}`}
               bind:value={draft[option.name]}
               disabled={working}
-              >{#each option.allowed as value}<option value={String(value)}>{value}</option
-                >{/each}</select
-            >{/if}
+            >
+              {#each option.allowed as value}<option value={String(value)}>{value}</option>{/each}
+            </select>{/if}
           <button
             disabled={working ||
               draft[option.name] === option.value ||
@@ -181,12 +183,16 @@
                 (!/^\d+$/.test(draft[option.name]) ||
                   Number(draft[option.name]) < 100 ||
                   Number(draft[option.name]) > 100000))}
-            onclick={() => void apply(option)}>Apply now</button
+            onclick={() => void apply(option)}
           >
+            Apply now
+          </button>
           {#if session}<button
               disabled={working || option.inherited}
-              onclick={() => void apply(option, true)}>Use default</button
-            >{/if}
+              onclick={() => void apply(option, true)}
+            >
+              Use default
+            </button>{/if}
         </div>
       {/if}
       {#if hints[option.name]}<p class="hint">{hints[option.name]}</p>{/if}
@@ -228,8 +234,10 @@
           } catch {
             error = 'Clipboard unavailable. Select and copy the configuration above.';
           }
-        }}>Copy config for future sessions</button
+        }}
       >
+        Copy config for future sessions
+      </button>
     </details>{/if}
 </div>
 

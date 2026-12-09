@@ -981,9 +981,9 @@
   {#if endedTarget && !detached}<div class="ended-banner" aria-label="Session ended">
       <p role="status">Session ended. Open a new terminal here to continue.</p>
       {#if recoveryError}<p role="alert">{recoveryError}</p>{/if}
-      <button disabled={recoveryBusy} onclick={() => void recover().catch(() => {})}
-        >{recoveryBusy ? 'Opening terminal…' : 'Open terminal'}</button
-      >
+      <button disabled={recoveryBusy} onclick={() => void recover().catch(() => {})}>
+        {recoveryBusy ? 'Opening terminal…' : 'Open terminal'}
+      </button>
       <button disabled={recoveryBusy} onclick={oncloseview}>Close view</button>
     </div>{/if}
   {#if detached}
@@ -1009,13 +1009,13 @@
       aria-label={reconnecting ? 'Reconnecting' : 'Disconnected — offline. Reconnect to host'}
       onclick={() => void reconnect()}
     >
-      <span role="status"
-        >{reconnecting ? 'Reconnecting…' : 'Disconnected'}{#if !reconnecting}<span
+      <span role="status">
+        {reconnecting ? 'Reconnecting…' : 'Disconnected'}{#if !reconnecting}<span
             class="disconnect-state-label"
           >
-            {' — offline'}</span
-          ><span class="reconnect-label">. Reconnect to host.</span>{/if}</span
-      >
+            {' — offline'}
+          </span><span class="reconnect-label">. Reconnect to host.</span>{/if}
+      </span>
     </button>
   {/if}
   {#key confirmation.request}
@@ -1064,14 +1064,18 @@
       onclick={() => {
         void openLink(linkMenu!.url);
         linkMenu = null;
-      }}>Open link</button
+      }}
     >
+      Open link
+    </button>
     <button
       onclick={() => {
         void navigator.clipboard.writeText(linkMenu!.url);
         linkMenu = null;
-      }}>Copy link</button
+      }}
     >
+      Copy link
+    </button>
   </div>
 {/if}
 

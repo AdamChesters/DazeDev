@@ -41,28 +41,28 @@
   or anything else you can't be bothered typing/copying across every window.
 </p>
 <p class="hint">
-  <strong
-    >Broadcast pastes your message and presses Enter in every matching terminal, including bare
-    shells.</strong
-  > Shells may execute this text as commands. Review your message and recipients before sending.
+  <strong>
+    Broadcast pastes your message and presses Enter in every matching terminal, including bare
+    shells.
+  </strong> Shells may execute this text as commands. Review your message and recipients before sending.
 </p>
 <div class="scope">
-  <label
-    ><input type="checkbox" bind:checked={allHosts} disabled={busy || !!result} /> All hosts</label
-  >
+  <label>
+    <input type="checkbox" bind:checked={allHosts} disabled={busy || !!result} /> All hosts
+  </label>
   <span>{allHosts ? 'Every source host' : `Only ${hostName}`}</span>
-  <label
-    ><input type="checkbox" bind:checked={allWorkspaces} disabled={busy || !!result} /> All workspaces</label
-  >
+  <label>
+    <input type="checkbox" bind:checked={allWorkspaces} disabled={busy || !!result} /> All workspaces
+  </label>
   <span>{allWorkspaces ? 'Every workspace' : `Only ${workspaceName}`}</span>
 </div>
-<label
-  >Message<textarea
+<label>
+  Message<textarea
     rows="7"
     bind:value={text}
     disabled={phase !== 'idle' || busy || !!result}
-    placeholder="Type a message or dictate it…"></textarea></label
->
+    placeholder="Type a message or dictate it…"></textarea>
+</label>
 <p class="hint">
   Either voice hotkey dictates into this message. Enter finishes recording; Escape cancels
   recording. Sending always requires the button below.
@@ -90,19 +90,23 @@
 <div class="actions">
   <button disabled={busy} onclick={onclose}>Close</button>
   {#if !result}
-    <button disabled={busy || !['idle', 'listening'].includes(phase)} onclick={onrecord}
-      >{phase === 'listening' ? 'Finish recording' : 'Dictate message'}</button
-    >
+    <button disabled={busy || !['idle', 'listening'].includes(phase)} onclick={onrecord}>
+      {phase === 'listening' ? 'Finish recording' : 'Dictate message'}
+    </button>
     {#if snapshot}<button
         class="primary"
         disabled={busy || phase !== 'idle' || !snapshot.recipients.length || !text.trim()}
-        onclick={onsend}>Send to all {snapshot.recipients.length} terminal sessions</button
+        onclick={onsend}
       >
+        Send to all {snapshot.recipients.length} terminal sessions
+      </button>
     {:else}<button
         class="primary"
         disabled={busy || phase !== 'idle' || !text.trim()}
-        onclick={onreview}>Review recipients</button
-      >{/if}
+        onclick={onreview}
+      >
+        Review recipients
+      </button>{/if}
   {/if}
 </div>
 

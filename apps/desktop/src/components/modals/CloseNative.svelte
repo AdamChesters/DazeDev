@@ -23,17 +23,17 @@
   same process and waits for the window to attach.
 </p>
 <div class="native-close-actions">
-  <button disabled={busy} onclick={() => void task(() => finishNativeClose('background'))}
-    >Keep in background</button
-  >
-  <button disabled={busy} onclick={() => void task(() => finishNativeClose('external'))}
-    >Continue in PowerShell window</button
-  >
-  <button class="danger" disabled={busy} onclick={() => void task(() => finishNativeClose('end'))}
-    >End sessions</button
-  >
-  {#if closingApp}<button disabled={busy} onclick={() => void task(closeAnyway)}
-      >Close anyway</button
-    >{/if}
+  <button disabled={busy} onclick={() => void task(() => finishNativeClose('background'))}>
+    Keep in background
+  </button>
+  <button disabled={busy} onclick={() => void task(() => finishNativeClose('external'))}>
+    Continue in PowerShell window
+  </button>
+  <button class="danger" disabled={busy} onclick={() => void task(() => finishNativeClose('end'))}>
+    End sessions
+  </button>
+  {#if closingApp}<button disabled={busy} onclick={() => void task(closeAnyway)}>
+      Close anyway
+    </button>{/if}
   <button disabled={busy} onclick={cancelNativeClose}>Cancel</button>
 </div>

@@ -7,7 +7,7 @@
     changeVoiceModel,
     device = $bindable(),
     downloadProgress,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- write-only $bindable prop
+
     modal = $bindable(),
     models,
     openSettings,
@@ -41,9 +41,9 @@
   once; everything runs offline on this device with no account or per-use cost.
 </p>
 <p>
-  Selected: <strong
-    >{models.find((m) => m.id === device.voice.model)?.name || device.voice.model}</strong
-  >
+  Selected: <strong>
+    {models.find((m) => m.id === device.voice.model)?.name || device.voice.model}
+  </strong>
 </p>
 <button onclick={() => void task(openSettings)}>Choose a model in Settings</button>
 <div class="stack-options">
@@ -53,14 +53,14 @@
     </p>{/each}
 </div>
 <p><strong>Silero:</strong> {modelDescriptions.silero}</p>
-<label class="check"
-  ><input
+<label class="check">
+  <input
     type="checkbox"
     bind:checked={device.voice.cleanup}
     disabled={voiceStatus !== 'idle' || switchingVoice || voiceCacheLoading}
     onchange={() => void changeVoiceModel()}
-  /> S1-mini cleanup</label
->
+  /> S1-mini cleanup
+</label>
 <p class="hint">
   {modelDescriptions['s1-mini']} Review important names and commands before pressing Enter.
 </p>
@@ -70,8 +70,10 @@
     onclick={() => {
       device.voiceSetupDismissed = true;
       modal = '';
-    }}>Later</button
+    }}
   >
+    Later
+  </button>
   <button
     class="primary"
     disabled={busy}
@@ -79,8 +81,10 @@
       void task(async () => {
         await setupVoice();
         modal = '';
-      })}>{busy ? 'Setting up…' : 'Download selected voice stack'}</button
+      })}
   >
+    {busy ? 'Setting up…' : 'Download selected voice stack'}
+  </button>
 </div>
 {#each Object.entries(downloadProgress) as [id, progress]}<div
     class="download-progress"

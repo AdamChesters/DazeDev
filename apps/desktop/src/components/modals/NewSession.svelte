@@ -10,7 +10,7 @@
     device,
     form = $bindable(),
     inv,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- write-only $bindable prop
+
     modal = $bindable(),
     nameError = $bindable(),
     selectedAgent,
@@ -48,8 +48,8 @@
   }}
 >
   {#if sessionStep === 0}
-    <label
-      >Session name<input
+    <label>
+      Session name<input
         required
         aria-invalid={!!nameError}
         aria-describedby="session-name-error"
@@ -58,57 +58,61 @@
         }}
         bind:value={form.name}
         placeholder="planning"
-      /></label
-    >
+      />
+    </label>
     {#if nameError}<p id="session-name-error" class="inline-error" role="alert">
         {nameError}
       </p>{:else}<p id="session-name-error" class="hint">
         Use letters, numbers, underscores or hyphens.
       </p>{/if}
   {:else if sessionStep === 1}
-    <label
-      >Agent<select
+    <label>
+      Agent<select
         bind:value={form.agent}
         onchange={() => {
           form.model = '';
           form.effort = '';
         }}
-        ><option value="shell">None · plain shell</option>{#each inv?.agents || [] as a}<option
+      >
+        <option value="shell">None · plain shell</option>{#each inv?.agents || [] as a}<option
             value={a.id}
             disabled={!startable(a, true)}
-            >{agentLabel(a)}{a.custom ? ' · custom' : ''}{a.path
+          >
+            {agentLabel(a)}{a.custom ? ' · custom' : ''}{a.path
               ? ''
               : startable(a, true)
                 ? ' · install and start'
-                : ' · not installed'}</option
-          >{/each}</select
-      ></label
-    >
+                : ' · not installed'}
+          </option>{/each}
+      </select>
+    </label>
     {#if selectedAgent?.custom}<p class="hint">
         Runs the saved launch command for {agentLabel(selectedAgent)}. Put model options in that
         command.
       </p>
     {:else if form.agent !== 'shell'}
-      <label
-        >Model<input
+      <label>
+        Model<input
           bind:value={form.model}
           disabled={!selectedAgent?.modelFlag}
           placeholder="Agent default"
           list="session-models"
-        /></label
-      >
-      <datalist id="session-models"
-        >{#each selectedAgent?.models || [] as m}<option value={m.id}>{m.name}</option
-          >{/each}</datalist
-      >
-      <label
-        >Effort<select bind:value={form.effort} disabled={!selectedAgent?.effortFlag}
-          ><option value="">Agent default</option
-          >{#each selectedAgent?.models.find((m) => m.id === form.model)?.efforts || ['low', 'medium', 'high'] as effort}<option
-              value={effort}>{effort}</option
-            >{/each}</select
-        ></label
-      >
+        />
+      </label>
+      <datalist id="session-models">
+        {#each selectedAgent?.models || [] as m}<option value={m.id}>{m.name}</option>{/each}
+      </datalist>
+      <label>
+        Effort<select bind:value={form.effort} disabled={!selectedAgent?.effortFlag}>
+          <option value="">
+            Agent default
+          </option>{#each selectedAgent?.models.find((m) => m.id === form.model)?.efforts || ['low', 'medium', 'high'] as effort}<option
+              value={effort}
+            >
+              {effort}
+            </option>{/each}
+        </select>
+      </label>
     {/if}
   {:else}
     <button type="button" onclick={() => (form.repo = '')}>Use host home directory</button>
@@ -119,16 +123,19 @@
       warnings={inv?.warnings || []}
       disabled={busy}
     />
-    <label
-      >GitHub identity<select bind:value={form.identity}
-        ><option value="">Existing host environment</option
-        >{#each inv?.identities || [] as i}<option value={i.login}>{i.login}</option>{/each}</select
-      ></label
-    >
-    {#if form.repo && form.agent !== 'shell' && takesPrompt(selectedAgent)}<label class="check"
-        ><input type="checkbox" bind:checked={form.brief} /> Read repo instructions and give a concise
-        orientation</label
-      >{/if}
+    <label>
+      GitHub identity<select bind:value={form.identity}>
+        <option value="">Existing host environment</option>{#each inv?.identities || [] as i}<option
+            value={i.login}
+          >
+            {i.login}
+          </option>{/each}
+      </select>
+    </label>
+    {#if form.repo && form.agent !== 'shell' && takesPrompt(selectedAgent)}<label class="check">
+        <input type="checkbox" bind:checked={form.brief} /> Read repo instructions and give a concise
+        orientation
+      </label>{/if}
     <p class="hint">
       {form.repo
         ? 'Starts in the selected working copy. No branch or worktree is created automatically.'
@@ -142,9 +149,11 @@
       onclick={() => {
         if (sessionStep) sessionStep -= 1;
         else modal = 'sessions';
-      }}>Back</button
-    ><button class="primary" disabled={busy}
-      >{busy
+      }}
+    >
+      Back
+    </button><button class="primary" disabled={busy}>
+      {busy
         ? 'Creating…'
         : sessionStep < 2
           ? 'Next'
@@ -152,7 +161,7 @@
             ? selectedAgent?.custom
               ? 'Run saved install command and start session'
               : 'Trust upstream installer and start session'
-            : 'Create session & join'}</button
-    >
+            : 'Create session & join'}
+    </button>
   </div>
 </form>

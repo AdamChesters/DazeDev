@@ -47,20 +47,20 @@
 
 <div class="voice-readiness" role="status">
   <span class="readiness-light" class:ready={voiceReady}></span>
-  <strong
-    >{voiceReady
+  <strong>
+    {voiceReady
       ? 'Voice ready'
       : modelsLoaded
         ? 'Voice setup incomplete'
-        : 'Checking voice models…'}</strong
-  >
+        : 'Checking voice models…'}
+  </strong>
 </div>
 <details class="settings-section settings-disclosure" open={!voiceReady}>
-  <summary
-    >Voice models <span
-      >{models.find((m) => m.id === device.voice.model)?.name || 'Setup required'}</span
-    ></summary
-  >
+  <summary>
+    Voice models <span>
+      {models.find((m) => m.id === device.voice.model)?.name || 'Setup required'}
+    </span>
+  </summary>
   {#if hardware && recommendation}
     <p class="hint">
       {hardware.logicalCpus} CPU threads · {hardware.memory
@@ -84,26 +84,29 @@
           }}
         />
         <div>
-          <strong>{m.name}</strong>{#if recommendation?.model === m.id}<span class="recommended"
-              >Recommended</span
-            >{/if}
+          <strong>{m.name}</strong>{#if recommendation?.model === m.id}<span class="recommended">
+              Recommended
+            </span>{/if}
           <small>{Math.round(m.size / 1e6)} MB · {modelDescriptions[m.id]}</small>
-          {#if hardware && device.voice.model === m.id}<small
-              >{accelerationAdvice(hardware, m.id, device.voice.backend)}</small
-            >{/if}
+          {#if hardware && device.voice.model === m.id}<small>
+              {accelerationAdvice(hardware, m.id, device.voice.backend)}
+            </small>{/if}
         </div>
         {#if m.installed}<span class="installed"><Check size={13} /> Installed</span>
           <button
             class="icon"
             aria-label={`Remove ${m.name}`}
             disabled={voiceStatus !== 'idle' || switchingVoice || voiceCacheLoading || busy}
-            onclick={() => void task(() => removeModel(m.id, true))}><Trash2 size={14} /></button
+            onclick={() => void task(() => removeModel(m.id, true))}
           >
+            <Trash2 size={14} />
+          </button>
         {:else}<button
             disabled={voiceStatus !== 'idle' || switchingVoice || voiceCacheLoading || busy}
             onclick={() => void task(() => selectVoiceModel(m.id))}
-            ><Download size={14} />{downloadProgress[m.id] || 'Download & select'}</button
-          >{/if}
+          >
+            <Download size={14} />{downloadProgress[m.id] || 'Download & select'}
+          </button>{/if}
         {#if downloadProgress[m.id]}<progress
             aria-label={`${m.name} download`}
             max="100"
@@ -117,18 +120,20 @@
   {#if switchingVoice}<p role="status">
       {Object.keys(downloadProgress).length ? 'Downloading model…' : 'Switching model…'}
     </p>{/if}
-  <label
-    >Acceleration<select
+  <label>
+    Acceleration<select
       bind:value={device.voice.backend}
       disabled={voiceStatus !== 'idle' || switchingVoice || voiceCacheLoading}
       onchange={() => void changeVoiceModel()}
     >
       <option value="auto">Automatic</option><option value="cpu">CPU</option><option
         value="vulkan"
-        disabled={!!hardware && !hardware.vulkan}>GPU · Vulkan</option
+        disabled={!!hardware && !hardware.vulkan}
       >
-    </select></label
-  >
+        GPU · Vulkan
+      </option>
+    </select>
+  </label>
   <details>
     <summary>Supporting models · Silero / S1-mini</summary>
     <div class="model-list">
@@ -140,12 +145,15 @@
               class="icon"
               aria-label={`Remove ${m.name}`}
               disabled={voiceStatus !== 'idle' || switchingVoice || voiceCacheLoading || busy}
-              onclick={() => void task(() => removeModel(m.id, false))}><Trash2 size={14} /></button
-            >{:else}<button
+              onclick={() => void task(() => removeModel(m.id, false))}
+            >
+              <Trash2 size={14} />
+            </button>{:else}<button
               disabled={!!downloadProgress[m.id]}
               onclick={() => void task(() => downloadModel(m.id))}
-              ><Download size={14} />{downloadProgress[m.id] || 'Download'}</button
-            >{/if}
+            >
+              <Download size={14} />{downloadProgress[m.id] || 'Download'}
+            </button>{/if}
           {#if downloadProgress[m.id]}<progress
               aria-label={`${m.name} download`}
               max="100"
@@ -159,6 +167,7 @@
   {#if !voiceReady}<button
       disabled={busy || switchingVoice || voiceStatus !== 'idle'}
       onclick={() => void task(setupVoice)}
-      ><Download size={14} /> Install missing stack components</button
-    >{/if}
+    >
+      <Download size={14} /> Install missing stack components
+    </button>{/if}
 </details>

@@ -86,18 +86,18 @@
 <section aria-label="Startup PIN" class="pin-settings">
   <div class="pin-row">
     <h3>
-      Startup PIN <span
-        >{status ? (status.enabled ? 'On' : 'Off') : desktop ? 'Loading…' : 'Desktop only'}</span
-      >
+      Startup PIN <span>
+        {status ? (status.enabled ? 'On' : 'Off') : desktop ? 'Loading…' : 'Desktop only'}
+      </span>
     </h3>
     {#if desktop && status && !editing}
       <div class="actions">
-        <button bind:this={trigger} disabled={busy} onclick={() => void begin('change')}
-          >{status.enabled ? 'Change PIN' : 'Set PIN'}</button
-        >
-        {#if status.enabled}<button disabled={busy} onclick={() => void begin('disable')}
-            >Disable PIN</button
-          >{/if}
+        <button bind:this={trigger} disabled={busy} onclick={() => void begin('change')}>
+          {status.enabled ? 'Change PIN' : 'Set PIN'}
+        </button>
+        {#if status.enabled}<button disabled={busy} onclick={() => void begin('disable')}>
+            Disable PIN
+          </button>{/if}
       </div>
     {/if}
   </div>
@@ -119,8 +119,8 @@
       }}
     >
       {#if status.enabled}
-        <label
-          >Current PIN<input
+        <label>
+          Current PIN<input
             type="password"
             inputmode="numeric"
             pattern={'[0-9]{6,12}'}
@@ -129,12 +129,12 @@
             bind:value={currentPin}
             disabled={busy}
             required
-          /></label
-        >
+          />
+        </label>
       {/if}
       {#if action !== 'disable'}
-        <label
-          >{status.enabled ? 'New PIN' : 'PIN'}<input
+        <label>
+          {status.enabled ? 'New PIN' : 'PIN'}<input
             type="password"
             inputmode="numeric"
             pattern={'[0-9]{6,12}'}
@@ -144,10 +144,10 @@
             bind:value={newPin}
             disabled={busy}
             required
-          /></label
-        >
-        <label
-          >Confirm PIN<input
+          />
+        </label>
+        <label>
+          Confirm PIN<input
             type="password"
             inputmode="numeric"
             pattern={'[0-9]{6,12}'}
@@ -157,22 +157,23 @@
             bind:value={confirmation}
             disabled={busy}
             required
-          /></label
-        >
+          />
+        </label>
       {/if}
       <div class="actions">
         <button
           disabled={busy ||
             (status.enabled && !validPin(currentPin)) ||
             (action !== 'disable' && (!validPin(newPin) || newPin !== confirmation))}
-          >{busy
+        >
+          {busy
             ? 'Saving…'
             : action === 'disable'
               ? 'Disable PIN'
               : status.enabled
                 ? 'Change PIN'
-                : 'Enable startup PIN'}</button
-        >
+                : 'Enable startup PIN'}
+        </button>
         <button type="button" disabled={busy} onclick={cancel}>Cancel</button>
       </div>
     </form>

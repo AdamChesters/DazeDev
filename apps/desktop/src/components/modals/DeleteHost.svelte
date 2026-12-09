@@ -5,7 +5,7 @@
     busy,
     deleteHost,
     deleteHostTarget,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- write-only $bindable prop
+
     modal = $bindable(),
     task,
   }: {
@@ -28,6 +28,8 @@
   <button disabled={busy} onclick={() => (modal = '')}>Cancel</button><button
     class="danger"
     disabled={busy}
-    onclick={() => void task(() => deleteHost(deleteHostTarget!))}>Delete host</button
+    onclick={() => void task(() => deleteHost(deleteHostTarget!))}
   >
+    Delete host
+  </button>
 </div>

@@ -222,8 +222,8 @@
       <span>Search terminals</span><span class="hint">Live output only</span>
     </div>{/if}
   <div class="query-row">
-    <label class="query"
-      ><Search size={15} /><input
+    <label class="query">
+      <Search size={15} /><input
         bind:this={input}
         bind:value={query}
         aria-label="Search live terminal output"
@@ -242,32 +242,36 @@
             onclose();
           }
         }}
-      /></label
-    >
+      />
+    </label>
     {#if compact}<div class="navigation">
         <button
           disabled={busy}
           aria-label="Previous match"
           title="Previous match (Shift+Enter)"
-          onclick={() => void step(-1)}><ChevronLeft size={15} /></button
+          onclick={() => void step(-1)}
         >
+          <ChevronLeft size={15} />
+        </button>
         <span aria-live="polite">{active + 1} / {hits.length}{limited ? '+' : ''}</span>
         <button
           disabled={busy}
           aria-label="Next match"
           title="Next match (Enter)"
-          onclick={() => void step(1)}><ChevronRight size={15} /></button
+          onclick={() => void step(1)}
         >
+          <ChevronRight size={15} />
+        </button>
         <button onclick={showResults}>Results</button>
       </div>{:else}<button onclick={() => collect()}>Search</button>{/if}
-    <button aria-label="Close search" title="Close search (Escape)" onclick={onclose}
-      ><X size={15} /></button
-    >
+    <button aria-label="Close search" title="Close search (Escape)" onclick={onclose}>
+      <X size={15} />
+    </button>
   </div>
   {#if compact && hits[active]}<div class="location" aria-live="polite">
-      {hits[active].host} / {hits[active].workspace} / {hits[active].terminal}<span
-        >{hits[active].session}</span
-      >
+      {hits[active].host} / {hits[active].workspace} / {hits[active].terminal}<span>
+        {hits[active].session}
+      </span>
     </div>{/if}
   {#if !compact}
     <div class="controls">
@@ -277,53 +281,58 @@
             onclick={() => {
               scope = value;
               collect();
-            }}>{label}</button
-          >{/each}
+            }}
+          >
+            {label}
+          </button>{/each}
       </div>
-      <label
-        ><input type="checkbox" bind:checked={matchCase} onchange={() => collect()} />Match case</label
-      >
-      <label
-        ><input type="checkbox" bind:checked={regex} onchange={() => collect()} />Regular expression</label
-      >
+      <label>
+        <input type="checkbox" bind:checked={matchCase} onchange={() => collect()} />Match case
+      </label>
+      <label>
+        <input type="checkbox" bind:checked={regex} onchange={() => collect()} />Regular expression
+      </label>
     </div>
     <div class="context">
-      <span
-        >{scope === 'terminal'
+      <span>
+        {scope === 'terminal'
           ? origin.terminal
           : scope === 'workspace'
             ? origin.workspace
             : scope === 'host'
               ? origin.host
-              : 'All hosts'} · Live buffers</span
-      ><span aria-live="polite">{count}</span>
+              : 'All hosts'} · Live buffers
+      </span><span aria-live="polite">{count}</span>
     </div>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     <div class="results" role="region" aria-label="Scrollable search results">
       <table>
-        <thead
-          ><tr
-            ><th>Host / workspace</th><th>Terminal / session</th><th>Matching output</th><th
-              ><span class="sr-only">Action</span></th
-            ></tr
-          ></thead
-        >
-        <tbody
-          >{#each hits as hit, index (hit.id)}<tr
-              ><td>{hit.host}<span>{hit.workspace}</span></td><td
-                >{hit.terminal}<span>{hit.session}</span></td
-              ><td class="snippet"
-                >{hit.text.slice(0, hit.from)}<mark>{hit.text.slice(hit.from, hit.to)}</mark
-                >{hit.text.slice(hit.to)}</td
-              ><td
-                ><button
+        <thead>
+          <tr>
+            <th>Host / workspace</th><th>Terminal / session</th><th>Matching output</th><th>
+              <span class="sr-only">Action</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {#each hits as hit, index (hit.id)}<tr>
+              <td>{hit.host}<span>{hit.workspace}</span></td><td>
+                {hit.terminal}<span>{hit.session}</span>
+              </td><td class="snippet">
+                {hit.text.slice(0, hit.from)}<mark>
+                  {hit.text.slice(hit.from, hit.to)}
+                </mark>{hit.text.slice(hit.to)}
+              </td><td>
+                <button
                   disabled={busy}
                   aria-label={`Go to ${hit.terminal} in ${hit.workspace}`}
-                  onclick={() => void jump(index)}>Go to</button
-                ></td
-              ></tr
-            >{/each}</tbody
-        >
+                  onclick={() => void jump(index)}
+                >
+                  Go to
+                </button>
+              </td>
+            </tr>{/each}
+        </tbody>
       </table>
     </div>
     {#if !hits.length && !error}<p class="hint" aria-live="polite">

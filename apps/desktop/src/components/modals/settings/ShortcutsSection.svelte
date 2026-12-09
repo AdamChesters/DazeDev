@@ -22,18 +22,17 @@
   </p>
   {#each appActions as action}
     <div class="hotkey-record">
-      <label
-        >{action.label}<input
-          readonly
-          value={appShortcut(device.appShortcuts, action.id).label}
-        /></label
-      >
+      <label>
+        {action.label}<input readonly value={appShortcut(device.appShortcuts, action.id).label} />
+      </label>
       <button
         onclick={() => {
           capturingAppShortcut = action.id;
           appShortcutStatus = 'Press the new key combination. Escape cancels.';
-        }}>{capturingAppShortcut === action.id ? 'Press keys…' : 'Change'}</button
+        }}
       >
+        {capturingAppShortcut === action.id ? 'Press keys…' : 'Change'}
+      </button>
     </div>
   {/each}
   <button onclick={resetAppShortcuts}>Reset to defaults</button>

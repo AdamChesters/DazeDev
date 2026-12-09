@@ -548,72 +548,83 @@
         <button
           aria-label="Previous match"
           onclick={() => void request('search-step', { direction: -1 }).catch(fail)}
-          >Previous</button
         >
+          Previous
+        </button>
         <span aria-live="polite">{searchNavigation.position}</span>
         <button
           aria-label="Next match"
-          onclick={() => void request('search-step', { direction: 1 }).catch(fail)}>Next</button
+          onclick={() => void request('search-step', { direction: 1 }).catch(fail)}
         >
+          Next
+        </button>
         <button onclick={() => void request('search-results').catch(fail)}>Results</button>
-        <button aria-label="Close search" onclick={() => void request('search-close').catch(fail)}
-          >×</button
-        >
+        <button aria-label="Close search" onclick={() => void request('search-close').catch(fail)}>
+          ×
+        </button>
       </div>
       <div class="navigation-location">{searchNavigation.destination}</div>
     </div>{/if}
   <header style:background-color={colors?.background} style:color={colors?.foreground}>
-    <span class="title pane-title"
-      ><span class="terminal-name" title={presentation.name}>{presentation.name}</span><span
+    <span class="title pane-title">
+      <span class="terminal-name" title={presentation.name}>{presentation.name}</span><span
         class="terminal-type"
         title={`${presentation.type}${presentation.model ? ' / ' + presentation.model : ''}`}
-        >{presentation.type}</span
-      ></span
-    >
-    <button onclick={() => void action('host')} title="Connection options for this terminal’s host"
-      >{viewState?.host?.name || 'Host'}</button
-    >
+      >
+        {presentation.type}
+      </span>
+    </span>
+    <button onclick={() => void action('host')} title="Connection options for this terminal’s host">
+      {viewState?.host?.name || 'Host'}
+    </button>
     <button
       onclick={() => {
         menu = !menu;
       }}
-      aria-expanded={menu}>Menu</button
+      aria-expanded={menu}
     >
+      Menu
+    </button>
     <button onclick={() => void action('dock')}>Return to workspace</button>
   </header>
   {#if endedTarget}<div class="ended-banner" aria-label="Session ended">
       <p role="status">Session ended. Open a new terminal here to continue.</p>
       {#if recoveryError}<p role="alert">{recoveryError}</p>{/if}
-      <button disabled={recoveryBusy} onclick={() => void recover()}
-        >{recoveryBusy ? 'Opening terminal…' : 'Open terminal'}</button
-      >
+      <button disabled={recoveryBusy} onclick={() => void recover()}>
+        {recoveryBusy ? 'Opening terminal…' : 'Open terminal'}
+      </button>
       <button disabled={recoveryBusy} onclick={() => void action('close')}>Close view</button>
     </div>{/if}
   {#if menu}<nav aria-label="Terminal actions">
       <button onclick={() => void action('repo')}>Repo</button>
-      <button onclick={() => void action('tmux')}
-        >{viewState?.host?.kind === 'powershell' ? 'Sessions' : 'tmux'}</button
-      >
+      <button onclick={() => void action('tmux')}>
+        {viewState?.host?.kind === 'powershell' ? 'Sessions' : 'tmux'}
+      </button>
       <button
         onclick={() => void action('model')}
         disabled={!viewState ||
           !['codex', 'claude', 'gemini', 'opencode'].includes(viewState.pane.agent)}
-        >Model / effort</button
       >
+        Model / effort
+      </button>
       <button onclick={search}>Find</button>
       <button
         onclick={() => {
           void navigator.clipboard.writeText(terminal.getSelection()).catch(fail);
           terminal.focus();
-        }}>Copy</button
+        }}
       >
+        Copy
+      </button>
       <button onclick={() => void pasteClipboard().catch(fail)}>Paste</button>
       <button
         onclick={() => {
           terminal.selectAll();
           menu = false;
-        }}>Select all</button
+        }}
       >
+        Select all
+      </button>
       <button onclick={() => void action('close')}>Close</button>
     </nav>{/if}
   {#if viewState && viewState.voiceTarget === viewState.pane.id && viewState.voiceStatus !== 'idle'}
@@ -624,9 +635,9 @@
     </p>
   {/if}
   {#if notice}<p class="status" role="status">{notice}</p>{/if}
-  {#if viewState && !viewState.ready}<button onclick={() => void action('reconnect')}
-      >Reconnect terminal</button
-    >{/if}
+  {#if viewState && !viewState.ready}<button onclick={() => void action('reconnect')}>
+      Reconnect terminal
+    </button>{/if}
   <div class="terminal-area">
     <div
       class="terminal"
@@ -682,8 +693,10 @@
         onclick={() => {
           image = null;
           terminal.focus();
-        }}>×</button
+        }}
       >
+        ×
+      </button>
       <ImageViewer src={image.src} path={image.path} />
     </div>
   </div>
@@ -699,8 +712,10 @@
           onclick={() => {
             viewedDocument = null;
             terminal.focus();
-          }}>×</button
+          }}
         >
+          ×
+        </button>
       </div>
       <p><code>{viewedDocument.path}</code></p>
       {#if previewKind(viewedDocument.path) === 'html'}

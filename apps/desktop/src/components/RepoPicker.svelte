@@ -55,13 +55,9 @@
 
 <div class="repository-browser">
   <section aria-label="Repositories">
-    <label
-      >Find repository<input
-        type="search"
-        bind:value={query}
-        placeholder="Name, owner or path"
-      /></label
-    >
+    <label>
+      Find repository<input type="search" bind:value={query} placeholder="Name, owner or path" />
+    </label>
     <div class="repository-scroll">
       {#each visible as group}
         <h3>{group.label}</h3>
@@ -77,9 +73,9 @@
               onchoose?.(repo);
             }}
           >
-            <strong>{repo.name}</strong><span
-              >{repo.branch || 'Detached HEAD'}{repo.dirty ? ' · modified' : ''}</span
-            ><small>{repo.path}</small>
+            <strong>{repo.name}</strong><span>
+              {repo.branch || 'Detached HEAD'}{repo.dirty ? ' · modified' : ''}
+            </span><small>{repo.path}</small>
           </button>
         {/each}
       {/each}
@@ -97,9 +93,9 @@
   <section aria-label="Local worktrees">
     <div class="form-row">
       <h3>Local worktrees</h3>
-      <button type="button" disabled={loading || !repos.length} onclick={() => refresh++}
-        >Refresh worktrees</button
-      >
+      <button type="button" disabled={loading || !repos.length} onclick={() => refresh++}>
+        Refresh worktrees
+      </button>
     </div>
     <p class="hint">
       On the selected host. Last modified shows the latest working-file timestamp, excluding ignored
@@ -111,15 +107,16 @@
         <h4>{group.name}</h4>
         {#each [...group.worktrees].sort((a, b) => a.path.localeCompare(b.path)) as tree}
           <article class="worktree-entry">
-            <strong>{tree.branch || 'Detached HEAD'}{tree.locked ? ' · locked' : ''}</strong><small
-              >{tree.path}</small
-            >
-            <span
-              >Last modified: {#if tree.modifiedAt !== null}<time
+            <strong>{tree.branch || 'Detached HEAD'}{tree.locked ? ' · locked' : ''}</strong><small>
+              {tree.path}
+            </small>
+            <span>
+              Last modified: {#if tree.modifiedAt !== null}<time
                   datetime={new Date(tree.modifiedAt * 1000).toISOString()}
-                  >{new Date(tree.modifiedAt * 1000).toLocaleString()}</time
-                >{:else}Unavailable{/if}{tree.partial ? ' (partial scan)' : ''}</span
-            >
+                >
+                  {new Date(tree.modifiedAt * 1000).toLocaleString()}
+                </time>{:else}Unavailable{/if}{tree.partial ? ' (partial scan)' : ''}
+            </span>
           </article>
         {/each}
       {/each}

@@ -4,7 +4,7 @@
   let {
     closeWorkspace,
     device,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- write-only $bindable prop
+
     modal = $bindable(),
     profiles = $bindable(),
     renameValue = $bindable(),
@@ -59,8 +59,10 @@
         if (i > 0) {
           [list[i - 1], list[i]] = [list[i], list[i - 1]];
         }
-      }}>Move up</button
-    ><button
+      }}
+    >
+      Move up
+    </button><button
       type="button"
       onclick={() => {
         if (!workspaceTarget) return;
@@ -69,8 +71,10 @@
         if (i < list.length - 1) {
           [list[i + 1], list[i]] = [list[i], list[i + 1]];
         }
-      }}>Move down</button
+      }}
     >
+      Move down
+    </button>
   </div>
   <div class="form-row">
     <button
@@ -78,8 +82,10 @@
       onclick={() => {
         modal = '';
         closeWorkspace(workspaceTarget!);
-      }}>Delete workspace</button
-    ><button class="primary">Save name</button>
+      }}
+    >
+      Delete workspace
+    </button><button class="primary">Save name</button>
   </div>
   <p class="hint">
     Deleting removes the saved layout and closes plain shells. Attached tmux sessions stay alive.

@@ -73,12 +73,14 @@
   {#each inventories[device.activeHost]?.agents || [] as a}<div class="agent-card">
       <div>
         <strong>{agentLabel(a)}</strong>{#if a.custom}<span class="badge">Custom</span>{/if}<span
-          class="badge">{a.path ? 'Installed' : 'Not found'}</span
+          class="badge"
         >
+          {a.path ? 'Installed' : 'Not found'}
+        </span>
       </div>
-      <small
-        >{a.path || a.install || 'No install command. Install it yourself, then refresh.'}</small
-      >{#if a.path}<small>{a.version}</small>{/if}
+      <small>
+        {a.path || a.install || 'No install command. Install it yourself, then refresh.'}
+      </small>{#if a.path}<small>{a.version}</small>{/if}
       <div class="form-row">
         <button
           disabled={busy || !startable(a, true)}
@@ -92,31 +94,37 @@
               ? a.custom
                 ? 'Run install command and start'
                 : 'Install and start'
-              : 'Not installed'}</button
-        >{#if a.custom}<button
+              : 'Not installed'}
+        </button>{#if a.custom}<button
             disabled={busy}
             aria-label={`Edit ${agentLabel(a)}`}
-            onclick={() => void task(() => edit(a.id))}><Pencil size={14} /> Edit</button
-          >{#if removing === a.id}<button
+            onclick={() => void task(() => edit(a.id))}
+          >
+            <Pencil size={14} /> Edit
+          </button>{#if removing === a.id}<button
               disabled={busy}
               onclick={() =>
                 void task(async () => {
                   await read();
                   await write((saved?.agents || []).filter((x) => x.id !== a.id));
-                })}>Confirm remove</button
-            >{:else}<button
+                })}
+            >
+              Confirm remove
+            </button>{:else}<button
               disabled={busy}
               aria-label={`Remove ${agentLabel(a)}`}
-              onclick={() => (removing = a.id)}><Trash2 size={14} /> Remove</button
-            >{/if}{/if}
+              onclick={() => (removing = a.id)}
+            >
+              <Trash2 size={14} /> Remove
+            </button>{/if}{/if}
       </div>
     </div>{/each}
   {#if native}<p class="hint">
       Native PowerShell hosts list the built-in agents only. Use a WSL or SSH host to add your own.
-    </p>{:else}<button disabled={busy} onclick={() => void task(() => edit())}
-      ><Plus size={14} /> Add your own agent</button
-    >{/if}
-  <button onclick={() => void task(() => refresh())}
-    ><RefreshCw size={14} /> Refresh discovery</button
-  >
+    </p>{:else}<button disabled={busy} onclick={() => void task(() => edit())}>
+      <Plus size={14} /> Add your own agent
+    </button>{/if}
+  <button onclick={() => void task(() => refresh())}>
+    <RefreshCw size={14} /> Refresh discovery
+  </button>
 {/if}

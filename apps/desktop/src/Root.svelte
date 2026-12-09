@@ -70,8 +70,8 @@
             void unlock();
           }}
         >
-          <label
-            >PIN<input
+          <label>
+            PIN<input
               bind:this={pinInput}
               type="password"
               inputmode="numeric"
@@ -83,11 +83,11 @@
               bind:value={pin}
               disabled={busy}
               required
-            /></label
-          >
-          <button class="primary" disabled={busy || !validPin(pin)}
-            >{busy ? 'Checking…' : 'Unlock'}</button
-          >
+            />
+          </label>
+          <button class="primary" disabled={busy || !validPin(pin)}>
+            {busy ? 'Checking…' : 'Unlock'}
+          </button>
         </form>
         {#if status.retryAfter > 0}<p role="status">
             Wait before trying again (up to {status.retryAfter} seconds).
@@ -99,11 +99,12 @@
         operating-system lock. There is no PIN recovery or bypass in DazeDev.
       </p>
       <div class="actions">
-        {#if error && !status?.locked}<button disabled={busy} onclick={() => void check()}
-            >Try again</button
-          >{/if}
-        {#if desktop}<button onclick={() => void getCurrentWindow().destroy()}>Close DazeDev</button
-          >{/if}
+        {#if error && !status?.locked}<button disabled={busy} onclick={() => void check()}>
+            Try again
+          </button>{/if}
+        {#if desktop}<button onclick={() => void getCurrentWindow().destroy()}>
+            Close DazeDev
+          </button>{/if}
       </div>
     </section>
   </main>

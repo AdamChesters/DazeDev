@@ -28,12 +28,12 @@
       This repository has {worktreeQuestion.script}. Run it to create the worktree?
     </p>
     <div class="row">
-      <button class="primary" disabled={busy} onclick={() => void task(() => sendWorktree(true))}
-        >Run script</button
-      >
-      <button disabled={busy} onclick={() => void task(() => sendWorktree(false))}
-        >Create without script</button
-      >
+      <button class="primary" disabled={busy} onclick={() => void task(() => sendWorktree(true))}>
+        Run script
+      </button>
+      <button disabled={busy} onclick={() => void task(() => sendWorktree(false))}>
+        Create without script
+      </button>
       <button disabled={busy} onclick={() => (worktreeQuestion = null)}>Cancel</button>
     </div>
   </div>{:else}<form
@@ -42,9 +42,9 @@
       void task(createWorktree);
     }}
   >
-    <label>Branch<input bind:value={branch} required /></label><label
-      >Worktree directory<input bind:value={destination} required /></label
-    >
+    <label>Branch<input bind:value={branch} required /></label><label>
+      Worktree directory<input bind:value={destination} required />
+    </label>
     <p class="hint">Asks first when the repository provides scripts/new-worktree.sh.</p>
     <button class="primary" disabled={busy}>Create worktree</button>
   </form>{/if}

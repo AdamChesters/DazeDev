@@ -36,13 +36,17 @@
         void task(async () => {
           await Promise.all(hosts.map((h) => connect(h)));
         });
-      }}>Connect to {hostlessNeeds.required.length} hosts</button
-    >{/if}
+      }}
+    >
+      Connect to {hostlessNeeds.required.length} hosts
+    </button>{/if}
   {#if hostlessNeeds.missing.length}<button
       onclick={() => {
         hostlessConnect = null;
         addHost();
-      }}>Add host</button
-    >{/if}
+      }}
+    >
+      Add host
+    </button>{/if}
   <button onclick={() => (hostlessConnect = null)}>Keep disconnected</button>
 </div>

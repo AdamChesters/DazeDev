@@ -267,23 +267,23 @@
     Files are accessed on the selected host. A terminal's nested SSH connection does not change this
     selection.
   </p>
-  <label
-    >Host<select bind:value={hostId} disabled={working || dirty} onchange={changeHost}>
-      {#each hosts as host}<option value={host.id} disabled={connected[host.id] !== 'Connected'}
-          >{host.name}{connected[host.id] !== 'Connected' ? ' (not connected)' : ''}</option
-        >{/each}
-    </select></label
-  >
-  <label
-    >{mode === 'upload' ? 'Destination directory' : 'Repository or directory'}<input
+  <label>
+    Host<select bind:value={hostId} disabled={working || dirty} onchange={changeHost}>
+      {#each hosts as host}<option value={host.id} disabled={connected[host.id] !== 'Connected'}>
+          {host.name}{connected[host.id] !== 'Connected' ? ' (not connected)' : ''}
+        </option>{/each}
+    </select>
+  </label>
+  <label>
+    {mode === 'upload' ? 'Destination directory' : 'Repository or directory'}<input
       bind:value={folder}
       disabled={working || dirty}
       placeholder="/home/user/project"
-    /></label
-  >
+    />
+  </label>
   {#if mode === 'upload'}
-    <label
-      >Local file or screenshot<input
+    <label>
+      Local file or screenshot<input
         type="file"
         disabled={working}
         onchange={(e) => {
@@ -291,8 +291,8 @@
           filename = selected?.name || '';
           uploaded = '';
         }}
-      /></label
-    >
+      />
+    </label>
     <label>Destination filename<input bind:value={filename} disabled={working} /></label>
     <p class="hint">
       {hosts.find((h) => h.id === hostId)?.name}: {folder.replace(/\/$/, '')}/{filename || '…'} · Existing
@@ -321,12 +321,14 @@
         </p>{/if}
       <button
         disabled={working || storageChecking || !folder.trim() || connected[hostId] !== 'Connected'}
-        onclick={() => storageRefresh++}>Refresh storage</button
+        onclick={() => storageRefresh++}
       >
+        Refresh storage
+      </button>
     </div>
-    {#if working}<progress max="100" value={progress} aria-label="Upload progress"></progress><span
-        >{Math.round(progress)}%</span
-      ><button onclick={() => (canceled = true)}>Cancel upload</button>{/if}
+    {#if working}<progress max="100" value={progress} aria-label="Upload progress"></progress><span>
+        {Math.round(progress)}%
+      </span><button onclick={() => (canceled = true)}>Cancel upload</button>{/if}
     <button
       class="primary"
       disabled={working ||
@@ -338,15 +340,19 @@
         !filename ||
         !folder ||
         connected[hostId] !== 'Connected'}
-      onclick={() => void task(upload)}>Upload file</button
+      onclick={() => void task(upload)}
     >
+      Upload file
+    </button>
     {#if uploaded}<p><code>{uploaded}</code></p>
       <button
         onclick={() =>
           void task(() =>
             onpaste(shellPath(uploaded, hosts.find((h) => h.id === hostId)?.kind === 'powershell')),
-          )}>Paste path for review</button
-      >{/if}
+          )}
+      >
+        Paste path for review
+      </button>{/if}
   {:else}
     <p class="hint">
       Find system, user, ancestor, repository, nested and explicitly referenced Markdown/rule files.
@@ -355,39 +361,44 @@
     </p>
     <button
       disabled={working || dirty || !folder || connected[hostId] !== 'Connected'}
-      onclick={() => void task(discover)}>Discover documents and rules</button
+      onclick={() => void task(discover)}
     >
+      Discover documents and rules
+    </button>
     <div class="document-list">
       {#each files as file}<button
           disabled={working || dirty || !file.readable}
           onclick={() => void task(() => read(file.path))}
           title={file.source ? `Referenced by ${file.source}` : file.scope}
         >
-          <strong>{file.path}</strong><small
-            >{hosts.find((h) => h.id === hostId)?.name} · {file.scope} · {file.writable
+          <strong>{file.path}</strong><small>
+            {hosts.find((h) => h.id === hostId)?.name} · {file.scope} · {file.writable
               ? 'Read/write'
-              : 'Read only'}</small
-          >
+              : 'Read only'}
+          </small>
         </button>{/each}
     </div>
-    <label
-      >Open an image, source, Markdown or HTML file by full or relative path, or image URL<input
+    <label>
+      Open an image, source, Markdown or HTML file by full or relative path, or image URL<input
         bind:value={path}
         disabled={working || dirty}
-      /></label
-    >
+      />
+    </label>
     <button
       disabled={working || dirty || !path || connected[hostId] !== 'Connected'}
-      onclick={() => void task(() => read(path))}>Open file</button
+      onclick={() => void task(() => read(path))}
     >
+      Open file
+    </button>
   {/if}
 </details>
 {#if mode === 'documents' && image}
   <p class="image-path">
     <strong>{hosts.find((h) => h.id === hostId)?.name}</strong> · <code>{image.path}</code>
   </p>
-  <button disabled={working} onclick={() => void task(() => read(image!.path))}>Reload image</button
-  >
+  <button disabled={working} onclick={() => void task(() => read(image!.path))}>
+    Reload image
+  </button>
   {#key image}<ImageViewer src={image.src} path={image.path} />{/key}
 {/if}
 {#if mode === 'documents' && document}
@@ -396,34 +407,40 @@
   </p>
   <div class="form-row">
     <button aria-pressed={!preview} onclick={() => (preview = false)}>Source</button>
-    {#if kind}<button aria-pressed={preview} onclick={() => (preview = true)}
-        >Preview {kind === 'html' ? 'HTML' : 'Markdown'}</button
-      >{/if}
+    {#if kind}<button aria-pressed={preview} onclick={() => (preview = true)}>
+        Preview {kind === 'html' ? 'HTML' : 'Markdown'}
+      </button>{/if}
     {#if document.writable}<button
         aria-pressed={editing}
         disabled={working}
         onclick={() => {
           editing = !editing;
           preview = false;
-        }}>{editing ? 'Finish editing' : 'Edit source'}</button
-      >{/if}
-    <button disabled={working || dirty} onclick={() => void task(() => read(document!.path))}
-      >Reload from host</button
-    >
+        }}
+      >
+        {editing ? 'Finish editing' : 'Edit source'}
+      </button>{/if}
+    <button disabled={working || dirty} onclick={() => void task(() => read(document!.path))}>
+      Reload from host
+    </button>
     <button
       class="primary"
       disabled={working || !dirty || !document.writable}
-      onclick={() => void task(save)}>Save file</button
+      onclick={() => void task(save)}
     >
+      Save file
+    </button>
     {#if dirty}<button
         disabled={working}
         onclick={() => {
           draft = document!.text;
           error = '';
-        }}>Discard edits</button
-      ><button onclick={() => void task(() => navigator.clipboard.writeText(draft))}
-        >Copy edits</button
-      >{/if}
+        }}
+      >
+        Discard edits
+      </button><button onclick={() => void task(() => navigator.clipboard.writeText(draft))}>
+        Copy edits
+      </button>{/if}
   </div>
   {#if dirty}<p role="status">
       Unsaved edits. Save or discard before closing or choosing another file.

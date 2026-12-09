@@ -121,36 +121,39 @@
         aria-label={`Reorder ${item.label}`}
         title="Drag to reorder. Keyboard: Alt+Up or Alt+Down."
         onpointerdown={(e) => start(e, item.id)}
-        onkeydown={(e) => key(e, item.id)}><GripVertical size={13} /></button
-      >{/if}
+        onkeydown={(e) => key(e, item.id)}
+      >
+        <GripVertical size={13} />
+      </button>{/if}
     {#if item.kind === 'split'}
       <details class="action-content split-submenu">
         <summary>Split</summary>
         <div class="split-diamond" aria-label="Split direction">
           <button class="up" onclick={() => onsplit('top')}><ArrowUp size={14} />Up</button>
           <button class="left" onclick={() => onsplit('left')}><ArrowLeft size={14} />Left</button>
-          <button class="right" onclick={() => onsplit('right')}
-            >Right<ArrowRight size={14} /></button
-          >
-          <button class="down" onclick={() => onsplit('bottom')}><ArrowDown size={14} />Down</button
-          >
+          <button class="right" onclick={() => onsplit('right')}>
+            Right<ArrowRight size={14} />
+          </button>
+          <button class="down" onclick={() => onsplit('bottom')}>
+            <ArrowDown size={14} />Down
+          </button>
         </div>
       </details>
     {:else if item.kind === 'transfer'}
       <details class="action-content pane-transfer-menu">
         <summary>{item.label}</summary>
         {#each transfers as destination (destination.id)}<p>{destination.label}</p>
-          <button disabled={transferDisabled} onclick={() => ontransfer(destination.id, false)}
-            >Move here</button
-          >
-          <button disabled={transferDisabled} onclick={() => ontransfer(destination.id, true)}
-            >Duplicate here</button
-          >
+          <button disabled={transferDisabled} onclick={() => ontransfer(destination.id, false)}>
+            Move here
+          </button>
+          <button disabled={transferDisabled} onclick={() => ontransfer(destination.id, true)}>
+            Duplicate here
+          </button>
         {/each}
       </details>
-    {:else}<button class="action-content" disabled={item.disabled} onclick={item.run}
-        >{item.label}</button
-      >{/if}
+    {:else}<button class="action-content" disabled={item.disabled} onclick={item.run}>
+        {item.label}
+      </button>{/if}
   </div>
 {/each}
 <small class="reorder-hint">Drag grips to reorder · Alt+↑ / ↓ on a grip</small>

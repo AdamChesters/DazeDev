@@ -6,7 +6,7 @@
   let {
     bindingFor,
     device = $bindable(),
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- write-only $bindable prop
+
     modal = $bindable(),
     openSettings,
     startListening,
@@ -53,8 +53,10 @@
       }
       modal = '';
       void task(startListening);
-    }}>{voiceReady ? 'Start listening' : 'Set up local voice'}</button
+    }}
   >
+    {voiceReady ? 'Start listening' : 'Set up local voice'}
+  </button>
   <button
     onclick={() => {
       device.listenOnboarded = true;
@@ -67,12 +69,16 @@
           settings.scrollIntoView({ block: 'start' });
         }
       });
-    }}>Change keyboard or mouse shortcut</button
+    }}
   >
+    Change keyboard or mouse shortcut
+  </button>
   <button
     onclick={() => {
       device.listenOnboarded = true;
       modal = '';
-    }}>Later</button
+    }}
   >
+    Later
+  </button>
 </div>

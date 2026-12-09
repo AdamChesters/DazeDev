@@ -25,9 +25,10 @@
   <button
     disabled={connections[connectionTarget.id] === 'Connecting'}
     onclick={() => void task(() => connectHostTerminals(connectionTarget!))}
-    >Connect host and terminals</button
   >
-  <button onclick={() => void task(() => disconnectHostTerminals(connectionTarget!.id))}
-    >Disconnect host and terminals</button
-  >
+    Connect host and terminals
+  </button>
+  <button onclick={() => void task(() => disconnectHostTerminals(connectionTarget!.id))}>
+    Disconnect host and terminals
+  </button>
 </div>

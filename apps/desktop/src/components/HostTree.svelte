@@ -314,18 +314,18 @@
             }
           }}
         >
-          <Server size={15} /><span
-            >{h.name}<small
-              >{h.kind === 'ssh' || h.kind === 'tailscale'
+          <Server size={15} /><span>
+            {h.name}<small>
+              {h.kind === 'ssh' || h.kind === 'tailscale'
                 ? h.address
                 : h.kind === 'wsl'
                   ? 'WSL · ' + (h.distro || 'default')
                   : h.kind === 'powershell'
                     ? 'Native Windows · ' +
                       (h.nativeShell === 'pwsh' ? 'PowerShell 7' : 'PowerShell')
-                    : 'Local machine'}</small
-            ></span
-          >
+                    : 'Local machine'}
+            </small>
+          </span>
           <span
             class="connection-dot"
             class:online={connections[h.id] === 'Connected'}
@@ -337,8 +337,10 @@
           aria-label={`Manage host ${h.name}`}
           title="Host options"
           onclick={(e) => openMenu(e, { host: h })}
-          oncontextmenu={(e) => openMenu(e, { host: h })}><MoreHorizontal size={13} /></button
+          oncontextmenu={(e) => openMenu(e, { host: h })}
         >
+          <MoreHorizontal size={13} />
+        </button>
       </div>
       {#if connections[h.id] === 'Connecting' || (connections[h.id] === 'Disconnected' && logs[h.id])}
         {#key attempts.get(h.id)}
@@ -397,8 +399,10 @@
                     y: Math.max(8, Math.min(box.bottom, innerHeight - 250)),
                   };
                 }
-              }}><LayoutGrid size={14} /><span>{w.name}</span></button
+              }}
             >
+              <LayoutGrid size={14} /><span>{w.name}</span>
+            </button>
             <button
               class="icon workspace-close"
               style:color={tabColors(w.colors, h.colors)?.foreground}
@@ -406,19 +410,20 @@
               title="Workspace options"
               onclick={(e) => openMenu(e, { workspace: w })}
               oncontextmenu={(e) => openMenu(e, { workspace: w })}
-              ><MoreHorizontal size={14} /></button
             >
+              <MoreHorizontal size={14} />
+            </button>
           </div>
         {/each}
         {#if !profiles[h.id]?.workspaces.length}
           {#if connections[h.id] === 'Connected'}<p class="empty-host">No workspaces yet</p>
-          {:else}<button class="host-new" onclick={() => onreconnect(h)}
-              >Connect to load workspaces</button
-            >{/if}
+          {:else}<button class="host-new" onclick={() => onreconnect(h)}>
+              Connect to load workspaces
+            </button>{/if}
         {/if}
-        <button class="host-new new-workspace" onclick={() => onnew(h)}
-          ><Plus size={13} /> New workspace</button
-        >
+        <button class="host-new new-workspace" onclick={() => onnew(h)}>
+          <Plus size={13} /> New workspace
+        </button>
       </div>
     </section>
   {/each}
@@ -454,32 +459,40 @@
         onclick={() => {
           stepHost(menu!.host!, -1);
           menu = null;
-        }}>Move host up</button
+        }}
       >
+        Move host up
+      </button>
       <button
         role="menuitem"
         disabled={reorderDisabled || hosts.at(-1)?.id === menu.host.id}
         onclick={() => {
           stepHost(menu!.host!, 1);
           menu = null;
-        }}>Move host down</button
+        }}
       >
+        Move host down
+      </button>
       <button
         role="menuitem"
         onclick={() => {
           const h = menu!.host!;
           menu = null;
           onreconnect(h);
-        }}>{connections[menu.host.id] === 'Connected' ? 'Reconnect host' : 'Connect host'}</button
+        }}
       >
+        {connections[menu.host.id] === 'Connected' ? 'Reconnect host' : 'Connect host'}
+      </button>
       <button
         role="menuitem"
         onclick={() => {
           const h = menu!.host!;
           menu = null;
           oncolors(h);
-        }}>Host colors</button
+        }}
       >
+        Host colors
+      </button>
       {#if menu.host.kind !== 'powershell'}
         <button
           role="menuitem"
@@ -488,8 +501,10 @@
             const h = menu!.host!;
             menu = null;
             ontmux(h);
-          }}>tmux settings</button
+          }}
         >
+          tmux settings
+        </button>
       {/if}
       <button
         role="menuitem"
@@ -498,24 +513,30 @@
           const h = menu!.host!;
           menu = null;
           ondocuments(h);
-        }}>Markdown and rules</button
+        }}
       >
+        Markdown and rules
+      </button>
       <button
         role="menuitem"
         onclick={() => {
           const h = menu!.host!;
           menu = null;
           onedit(h);
-        }}><Settings size={15} /> Edit host</button
+        }}
       >
+        <Settings size={15} /> Edit host
+      </button>
       <button
         role="menuitem"
         onclick={() => {
           const h = menu!.host!;
           menu = null;
           ondeletehost(h);
-        }}><Trash2 size={15} /> Delete host</button
+        }}
       >
+        <Trash2 size={15} /> Delete host
+      </button>
     {:else}
       <button
         role="menuitem"
@@ -524,8 +545,10 @@
         onclick={() => {
           stepWorkspace(menu!.workspace!, -1);
           menu = null;
-        }}>Move up</button
+        }}
       >
+        Move up
+      </button>
       <button
         role="menuitem"
         disabled={reorderDisabled ||
@@ -533,24 +556,30 @@
         onclick={() => {
           stepWorkspace(menu!.workspace!, 1);
           menu = null;
-        }}>Move down</button
+        }}
       >
+        Move down
+      </button>
       <button
         role="menuitem"
         onclick={() => {
           const w = menu!.workspace!;
           menu = null;
           onoptions(w);
-        }}><Settings size={15} /> Workspace settings</button
+        }}
       >
+        <Settings size={15} /> Workspace settings
+      </button>
       <button
         role="menuitem"
         onclick={() => {
           const w = menu!.workspace!;
           menu = null;
           ondelete(w);
-        }}><Trash2 size={15} /> Delete workspace</button
+        }}
       >
+        <Trash2 size={15} /> Delete workspace
+      </button>
     {/if}
     <p>Sessions keep running until you end them.</p>
   </div>
