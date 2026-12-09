@@ -30,6 +30,13 @@ export function installDom() {
     removeListener() {},
     dispatchEvent: () => false,
   })) as typeof window.matchMedia;
+  // jsdom has no Web Animations; Svelte holds a finished transition's last frame with one.
+  Element.prototype.animate ??= (() => ({
+    cancel() {},
+    onfinish: null,
+    currentTime: 0,
+    playState: 'finished',
+  })) as unknown as typeof Element.prototype.animate;
   Object.defineProperty(navigator, 'clipboard', { value: clipboard, configurable: true });
   // jsdom has no layout, so every element would count as hidden.
   Element.prototype.getClientRects = function () {
