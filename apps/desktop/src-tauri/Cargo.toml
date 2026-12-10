@@ -25,25 +25,25 @@ tauri = { version = "2", optional = true, features = [] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 portable-pty = "0.9"
-base64 = "0.22"
-vt100 = "=0.16.2"
+base64 = "0.23"
+vt100 = "=0.18.1"
 uuid = { version = "1", features = ["v4"] }
-dirs = "6"
-sha2 = "0.10"
+dirs = "7"
+sha2 = "0.11"
 ring = "=0.17.14"
 reqwest = { version = "0.13", default-features = false, features = ["blocking", "json", "rustls-no-provider", "multipart"] }
 # reqwest uses ring through rustls, matching the pinned ring above.
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
-transcribe-cpp = { version = "=0.2.3", default-features = false, optional = true }
-ort = { version = "=2.0.0-rc.13", optional = true, default-features = false, features = ["std", "ndarray", "load-dynamic", "api-23"] }
+transcribe-cpp = { version = "=0.5.2", default-features = false, optional = true }
+ort = { version = "=2.0.0-rc.15", optional = true, default-features = false, features = ["std", "ndarray", "load-dynamic", "api-23"] }
 ndarray = { version = "0.17", optional = true }
 semver = "1"
 ed25519-dalek = "3"
 zip = { version = "9", default-features = false, features = ["deflate"] }
-russh = { version = "=0.65.1", default-features = false, features = ["ring", "rsa", "flate2"] }
+russh = { version = "=0.65.4", default-features = false, features = ["ring", "rsa", "flate2"] }
 hmac = "0.13"
 sha1 = "0.11"
-tokio = { version = "1.53.3", features = ["rt-multi-thread", "net", "io-util", "process", "time", "sync", "macros"] }
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "net", "io-util", "process", "time", "sync", "macros"] }
 tauri-plugin-opener = { version = "2", optional = true }
 [dev-dependencies]
 hound = "3.5"
@@ -56,10 +56,10 @@ libc = "0.2"
 
 # Same WebKitGTK binding as Tauri/wry; used only to enable microphone capture.
 [target."cfg(target_os = \"linux\")".dependencies]
-webkit2gtk = { version = "=2.0.2", optional = true, features = ["v2_40"] }
+webkit2gtk = { version = "=3.1.0", optional = true, features = ["v2_40"] }
 
 [target."cfg(windows)".dependencies]
-windows-sys = { version = "0.61", features = ["Win32_System_JobObjects", "Win32_System_Console", "Win32_System_Pipes", "Win32_Security", "Win32_Security_Authorization", "Win32_Storage_FileSystem", "Win32_System_IO", "Win32_System_Threading", "Win32_System_SystemInformation", "Win32_Foundation", "Win32_UI_WindowsAndMessaging", "Win32_UI_Shell", "Win32_System_Com", "Win32_System_Registry", "Win32_UI_Input_KeyboardAndMouse"] }
+windows-sys = { version = "0.101", features = ["Win32_System_JobObjects", "Win32_System_Console", "Win32_System_Pipes", "Win32_Security", "Win32_Security_Authorization", "Win32_Storage_FileSystem", "Win32_System_IO", "Win32_System_Threading", "Win32_System_SystemInformation", "Win32_Foundation", "Win32_UI_WindowsAndMessaging", "Win32_UI_Shell", "Win32_System_Com", "Win32_System_Registry", "Win32_UI_Input_KeyboardAndMouse"] }
 
 [[example]]
 name = "voice_stress"

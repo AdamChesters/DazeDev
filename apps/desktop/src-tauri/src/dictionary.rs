@@ -137,10 +137,9 @@ pub fn save(data: &Path, value: &Value) -> Result<(), String> {
 }
 // Kept outside portable data: restored/copied snapshots receive a new writer identity.
 fn fingerprint(value: &Value) -> String {
-    format!(
-        "{:x}",
-        Sha256::digest(serde_json::to_vec(value).unwrap_or_default())
-    )
+    crate::hex(Sha256::digest(
+        serde_json::to_vec(value).unwrap_or_default(),
+    ))
 }
 fn identity_path(root: &Path) -> std::path::PathBuf {
     root.join("dictionary-identities.json")

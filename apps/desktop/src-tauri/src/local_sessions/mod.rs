@@ -18,6 +18,7 @@ use std::{
     collections::{HashMap, VecDeque},
     fs,
     io::{Read, Write},
+    num::NonZeroU16,
     path::{Path, PathBuf},
     sync::{
         atomic::{AtomicBool, AtomicUsize, Ordering},
@@ -28,6 +29,9 @@ use std::{
 pub use stream::{InputChannel, ViewStream, ViewUpdate};
 /// Wire protocol version. Each version listens on its own pipe.
 pub const PROTOCOL: u64 = 2;
+/// Screen size of a session until its first view reports one.
+const START_ROWS: NonZeroU16 = NonZeroU16::new(30).unwrap();
+const START_COLS: NonZeroU16 = NonZeroU16::new(120).unwrap();
 /// The first broker protocol, which has no hello or streams.
 const LEGACY_PROTOCOL: u64 = 1;
 pub(super) const SESSION_UNAVAILABLE: &str =
@@ -109,7 +113,7 @@ impl Session {
                 n > o.seq || o.chunks.front().is_some_and(|(first, _)| n + 1 < *first)
             });
         let bytes = if reset {
-            o.parser.screen().state_formatted()
+            o.parser.screen().state_formatted().into_bytes()
         } else {
             o.chunks
                 .iter()
@@ -138,11 +142,13 @@ impl Session {
                 pixel_height: 0,
             })
             .map_err(|e| e.to_string())?;
-        self.output
-            .locked()
-            .parser
-            .screen_mut()
-            .set_size(rows, cols);
+        if let (Some(rows), Some(cols)) = (NonZeroU16::new(rows), NonZeroU16::new(cols)) {
+            self.output
+                .locked()
+                .parser
+                .screen_mut()
+                .set_size(rows, cols);
+        }
         Ok(())
     }
     fn touch(&self, viewer: &str) -> Result<(), String> {
@@ -415,7 +421,7 @@ impl Server {
             #[cfg(not(windows))]
             killer: Mutex::new(child.clone_killer()),
             output: Mutex::new(Output {
-                parser: vt100::Parser::new(30, 120, 1000),
+                parser: vt100::Parser::new(START_ROWS, START_COLS, 1000),
                 seq: 0,
                 chunks: VecDeque::new(),
                 bytes: 0,
@@ -1003,7 +1009,7 @@ fn runtime_exe(root: &Path) -> Result<PathBuf, String> {
         hash.update(name.to_string_lossy().as_bytes());
         hash.update(Sha256::digest(bytes));
     }
-    let name = format!("{:x}", hash.finalize());
+    let name = crate::hex(hash.finalize());
     let dir = root.join("runtime").join(&name);
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     for (name, bytes) in &files {

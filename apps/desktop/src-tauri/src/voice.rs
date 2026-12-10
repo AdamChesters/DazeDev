@@ -113,7 +113,7 @@ pub fn download_cancellable(
                 last = Instant::now();
             }
         }
-        if done != m.size || format!("{:x}", hash.finalize()) != m.sha256 {
+        if done != m.size || crate::hex(hash.finalize()) != m.sha256 {
             return Err("Model checksum failed; download discarded".into());
         }
         if cancelled.load(std::sync::atomic::Ordering::Acquire) {
@@ -129,6 +129,22 @@ pub fn download_cancellable(
     }
     result
 }
+/// The process's ONNX Runtime environment, created on first use with usage
+/// telemetry off: Microsoft's runtime builds send it unless told not to.
+fn ort_environment() -> Result<ort::environment::Environment, String> {
+    static ENVIRONMENT: Mutex<Option<ort::environment::Environment>> = Mutex::new(None);
+    let mut slot = ENVIRONMENT.locked();
+    if slot.is_none() {
+        *slot = Some(
+            ort::init()
+                .with_telemetry(false)
+                .build()
+                .map_err(|e| e.to_string())?,
+        );
+    }
+    slot.clone()
+        .ok_or_else(|| "ONNX Runtime did not start".to_string())
+}
 struct Vad {
     session: OrtSession,
     state: Vec<f32>,
@@ -136,10 +152,8 @@ struct Vad {
 }
 impl Vad {
     fn load(path: &Path) -> Result<Self, String> {
-        // Microsoft's runtime builds send usage telemetry unless told not to.
-        // Applies once, before the first session creates the environment.
-        let _ = ort::init().with_telemetry(false).commit();
-        let session = OrtSession::builder()
+        let environment = ort_environment()?;
+        let session = OrtSession::builder(&environment)
             .map_err(|e| e.to_string())?
             .with_intra_threads(1)
             .map_err(|e| e.to_string())?

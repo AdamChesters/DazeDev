@@ -163,7 +163,7 @@ fn read_file(path: &Path) -> Result<Value, String> {
     }
     let text = std::str::from_utf8(&bytes).map_err(|_| "Choose a UTF-8 text file")?;
     Ok(
-        json!({"path":path,"text":text,"revision":format!("{:x}",Sha256::digest(&bytes)),"writable":editable(&path)&&!fs::metadata(&path).map_err(|e|e.to_string())?.permissions().readonly()}),
+        json!({"path":path,"text":text,"revision":crate::hex(Sha256::digest(&bytes)),"writable":editable(&path)&&!fs::metadata(&path).map_err(|e|e.to_string())?.permissions().readonly()}),
     )
 }
 fn image_mime(data: &[u8]) -> Result<&'static str, String> {
@@ -445,10 +445,7 @@ pub(super) fn request(
             let path = server.root.join("dictionary.json");
             let before = crate::dictionary::load(&server.root)?;
             let revision = if path.exists() {
-                format!(
-                    "{:x}",
-                    Sha256::digest(fs::read(&path).map_err(|e| e.to_string())?)
-                )
+                crate::hex(Sha256::digest(fs::read(&path).map_err(|e| e.to_string())?))
             } else {
                 String::new()
             };

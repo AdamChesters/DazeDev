@@ -409,7 +409,7 @@ impl Throttle {
 }
 fn verify_zip(bytes: &[u8], release: &Release) -> Result<(), String> {
     if bytes.len() as u64 != release.size
-        || format!("{:x}", Sha256::digest(bytes)) != release.sha256.to_ascii_lowercase()
+        || crate::hex(Sha256::digest(bytes)) != release.sha256.to_ascii_lowercase()
     {
         return Err("Update checksum mismatch. Nothing was installed.".into());
     }
@@ -944,7 +944,7 @@ mod tests {
             version: "1.0.0".into(),
             notes: "".into(),
             url: format!("{GITHUB_DOWNLOAD}v1.0.0/test.zip"),
-            sha256: format!("{:x}", Sha256::digest(&bytes)),
+            sha256: crate::hex(Sha256::digest(&bytes)),
             size: bytes.len() as u64,
         };
         assert!(verify_zip(&bytes, &release).is_ok());

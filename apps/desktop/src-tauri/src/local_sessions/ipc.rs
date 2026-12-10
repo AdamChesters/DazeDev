@@ -335,8 +335,12 @@ pub fn endpoint(root: &Path) -> String {
 pub fn endpoint_version(root: &Path, version: u64) -> String {
     use sha2::{Digest, Sha256};
     format!(
-        r"\\.\pipe\DazeDev-sessions-v{version}-{:x}",
-        Sha256::digest(format!("{}:{}", root.display(), sid().unwrap_or_default()))
+        r"\\.\pipe\DazeDev-sessions-v{version}-{}",
+        crate::hex(Sha256::digest(format!(
+            "{}:{}",
+            root.display(),
+            sid().unwrap_or_default()
+        )))
     )
 }
 #[cfg(windows)]
