@@ -1,5 +1,5 @@
 import { Worker as NodeWorker } from 'node:worker_threads';
-import { buildSync } from 'esbuild';
+import { build } from 'vite';
 import { describe, expect, it, vi } from 'vitest';
 import type { Terminal } from '@xterm/xterm';
 import {
@@ -211,12 +211,22 @@ describe('live terminal search', () => {
 
 describe('bounded worker search', () => {
   it('terminates a pathological expression and accepts a subsequent search', async () => {
-    const code = buildSync({
-      entryPoints: ['src/lib/terminal-search.worker.ts'],
-      bundle: true,
-      write: false,
-      format: 'iife',
-    }).outputFiles[0].text;
+    const built = await build({
+      configFile: false,
+      logLevel: 'silent',
+      build: {
+        write: false,
+        minify: false,
+        lib: {
+          entry: 'src/lib/terminal-search.worker.ts',
+          formats: ['iife'],
+          name: 'searchWorker',
+        },
+      },
+    });
+    const bundle = Array.isArray(built) ? built[0] : built;
+    const code = 'output' in bundle ? bundle.output[0].code : '';
+    expect(code).toContain('onmessage');
     let terminated = 0;
     class BrowserWorker {
       onmessage: ((event: MessageEvent) => void) | null = null;
