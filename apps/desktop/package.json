@@ -38,6 +38,7 @@
     "@testing-library/svelte": "5.4.2",
     "@types/node": "^26.6.11",
     "@xterm/headless": "6.0.0",
+    "esbuild": "0.28.2",
     "eslint": "10.16.0",
     "eslint-plugin-svelte": "3.24.1",
     "globals": "17.15.0",
