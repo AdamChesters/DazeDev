@@ -8,43 +8,45 @@ const platform = `${process.platform}-${process.arch}`;
 const variants = {
   'win32-x64': [
     'win-cpu-x64.zip',
-    '917f39c076402c421224824607397af20f53625a60defc20e8dd22446bf4c5d7',
-    'win-x64-1.23.2.zip',
-    '0b38df9af21834e41e73d602d90db5cb06dbd1ca618948b8f1d66d607ac9f3cd',
+    '721df5b2148d5a9a18df313943395253a9120c9fa94ff31ecf46072d17a1678e',
+    'win-x64-1.32.0.zip',
+    'aaa1d04fcf86bd31e84b90bc0cbde80e632bd0720dcc5d8ba05c4fe45c09d127',
   ],
   'linux-x64': [
     'ubuntu-x64.tar.gz',
-    '9abf88aea48a55d0f80edb1ee20220b186848cca0b4e919d71518cfd7ca67443',
-    'linux-x64-1.23.2.tgz',
-    '1fa4dcaef22f6f7d5cd81b28c2800414350c10116f5fdd46a2160082551c5f9b',
+    'f4c0dab286fa2fa5a9ed515f19d518c05eaf819ff2b06a86844e71b66418a92f',
+    'linux-x64-1.32.0.tgz',
+    'bb169b7e374731730d2ae406fb39de7be4b315f413a9132efe896261c31bb503',
   ],
   'darwin-arm64': [
     'macos-arm64.tar.gz',
-    '033c845c1df9bf945ff37bb193238b40910b2244be3e1e637b2ceb5878f1a6f5',
-    'osx-arm64-1.23.2.tgz',
-    'b4d513ab2b26f088c66891dbbc1408166708773d7cc4163de7bdca0e9bbb7856',
+    '7895967b0e1389f6e7b00c6e1cd4104adee1824a4b7f752e89a8e90656684696',
+    'osx-arm64-1.32.0.tgz',
+    '8ddca23f532b9d4fbb279ba9b08dab6c0ac94fdc9aec2eb44a1db7049216c043',
   ],
   'darwin-x64': [
     'macos-x64.tar.gz',
-    '03430a394d0a169a5e6d8f01c09f48cf58eb026af6fc95940a4a528e2e50cf38',
+    '76d70f028c364da649f21c49a67ac9bffae10818635f68f59404e3f4fb27602b',
+    // ONNX Runtime has published no macOS x64 build since 1.23.2.
     'osx-x86_64-1.23.2.tgz',
     'd10359e16347b57d9959f7e80a225a5b4a66ed7d7e007274a15cae86836485a6',
   ],
 };
 const variant = variants[platform];
 if (!variant) throw new Error(`Unsupported runtime platform: ${platform}`);
+const onnx = variant[2].match(/(\d+\.\d+\.\d+)\.\w+$/)[1];
 const runtimes = [
   {
-    name: 'llama.cpp b10964',
+    name: 'llama.cpp b12931',
     url:
-      'https://github.com/ggml-org/llama.cpp/releases/download/b10964/llama-b10964-bin-' +
+      'https://github.com/ggml-org/llama.cpp/releases/download/b12931/llama-b12931-bin-' +
       variant[0],
     sha: variant[1],
   },
   {
-    name: 'ONNX Runtime 1.23.2',
+    name: `ONNX Runtime ${onnx}`,
     url:
-      'https://github.com/microsoft/onnxruntime/releases/download/v1.23.2/onnxruntime-' +
+      `https://github.com/microsoft/onnxruntime/releases/download/v${onnx}/onnxruntime-` +
       variant[2],
     sha: variant[3],
   },

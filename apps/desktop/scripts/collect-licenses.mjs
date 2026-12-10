@@ -8,7 +8,7 @@ const sources = [
     'transcribe.cpp',
     'https://raw.githubusercontent.com/handy-computer/transcribe.cpp/be7a8b35e9ba2df20298bd26e32d53407c3bcbcd/LICENSE',
   ],
-  ['llama.cpp', 'https://raw.githubusercontent.com/ggml-org/llama.cpp/b10964/LICENSE'],
+  ['llama.cpp', 'https://raw.githubusercontent.com/ggml-org/llama.cpp/b12931/LICENSE'],
   [
     'Silero',
     'https://raw.githubusercontent.com/snakers4/silero-vad/60b7ffa243625ebdc1070275a29f18c87843786a/LICENSE',
