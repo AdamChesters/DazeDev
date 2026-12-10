@@ -41,6 +41,4 @@ Linux behaviour that differs from Windows:
 
 Not yet verified on a physical Mint machine: a real microphone through PipeWire, Wayland sessions, GPU-accelerated WebKit rendering (if the window is blank, try `WEBKIT_DISABLE_DMABUF_RENDERER=1`), the AppImage through FUSE outside a container, and the menu entry and icon in the Cinnamon desktop.
 
-Known dependency advisory: Tauri's Linux stack (Tauri 2.11 to 2.12, wry, tao, webkit2gtk-rs 2.0.2) uses the GTK 3 bindings and `glib` 0.18.5. RUSTSEC-2024-0429 marks `glib::VariantStrIter`'s iterator methods unsound before 0.20. No crate in DazeDev's dependency tree, and no DazeDev code, calls `VariantStrIter` or `Variant::array_iter_str`, so the affected code is unreachable. This is accepted until Tauri's Linux backend moves to newer bindings (gtk-rs published GTK 3 bindings on glib 0.22 in September 2026; webkit2gtk-rs and Tauri have not adopted them yet). Recheck with `cargo audit` when upgrading Tauri.
-
 See [building](BUILDING.md) and [Android build instructions](../apps/android/README.md). iOS requires a separate native app; there is no iOS target in this repository.
