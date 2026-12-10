@@ -101,7 +101,7 @@ dependencies {
     androidTestImplementation(composeBom)
 
     implementation("androidx.core:core-ktx:1.18.0")
-    implementation("androidx.activity:activity-compose:1.12.4")
+    implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.10.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.10.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0")
@@ -111,11 +111,11 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
-    implementation("com.github.mwiede:jsch:2.28.8")
+    implementation("com.github.mwiede:jsch:2.28.9")
     // JSch on Android needs Bouncy Castle for Ed25519, X25519 and ChaCha20 on every API level.
-    implementation("org.bouncycastle:bcprov-jdk18on:1.86")
-    implementation("androidx.webkit:webkit:1.17.1")
-    implementation("ai.moonshine:moonshine-voice:0.1.5")
+    implementation("org.bouncycastle:bcprov-jdk18on:1.87")
+    implementation("androidx.webkit:webkit:1.18.0")
+    implementation("ai.moonshine:moonshine-voice:0.1.6")
 
     testImplementation("junit:junit:4.13.2")
     // Android's own org.json implementation (AOSP libcore), so JVM tests parse and print JSON as the phone does.

@@ -1,4 +1,4 @@
-Bouncy Castle (bcprov-jdk18on 1.86)
+Bouncy Castle (bcprov-jdk18on 1.87)
 
 MIT License (https://opensource.org/licenses/MIT)
 

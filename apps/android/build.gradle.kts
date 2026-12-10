@@ -4,7 +4,7 @@ buildscript {
     }
     dependencies {
         // AGP 8.13 bundles an R8 that cannot read Kotlin 2.4 metadata; this newer R8 can.
-        classpath("com.android.tools:r8:9.5.23")
+        classpath("com.android.tools:r8:9.5.34")
     }
 }
 
