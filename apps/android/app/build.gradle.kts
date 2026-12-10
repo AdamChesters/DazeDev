@@ -2,7 +2,6 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jlleitschuh.gradle.ktlint")
 }
@@ -130,6 +129,13 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
 
+// Android source sets take plain paths, not providers; preBuild depends on the tasks that fill these folders.
+fun generatedPath(relative: String): String =
+    layout.buildDirectory
+        .dir(relative)
+        .get()
+        .asFile.path
+
 val sharedHostAssets =
     tasks.register<Copy>("stageSharedHost") {
         from(rootProject.file("../desktop/src-tauri/resources/host.py"))
@@ -138,8 +144,8 @@ val sharedHostAssets =
     }
 android.sourceSets
     .getByName("main")
-    .assets
-    .srcDir(layout.buildDirectory.dir("generated/dazedev/assets"))
+    .assets.directories
+    .add(generatedPath("generated/dazedev/assets"))
 tasks.named("preBuild").configure { dependsOn(sharedHostAssets) }
 
 val mobileAssets =
@@ -161,18 +167,18 @@ val mobileAssets =
     }
 android.sourceSets
     .getByName("main")
-    .assets
-    .srcDir(layout.buildDirectory.dir("generated/mobile/assets"))
+    .assets.directories
+    .add(generatedPath("generated/mobile/assets"))
 android.sourceSets
     .getByName("main")
-    .res
-    .srcDir(layout.buildDirectory.dir("generated/mobile/res"))
+    .res.directories
+    .add(generatedPath("generated/mobile/res"))
 tasks.named("preBuild").configure { dependsOn(mobileAssets) }
 
 android.sourceSets
     .getByName("test")
-    .resources
-    .srcDir(rootProject.file("../../shared/protocol"))
+    .resources.directories
+    .add(rootProject.file("../../shared/protocol").path)
 
 tasks.withType<Test>().configureEach {
     // Changing fixture endpoints must rerun integration tests instead of reusing cached skips.
@@ -204,8 +210,8 @@ tasks.configureEach {
 
 android.sourceSets
     .getByName("main")
-    .java
-    .srcDir(layout.buildDirectory.dir("generated/mobile/kotlin"))
+    .kotlin.directories
+    .add(generatedPath("generated/mobile/kotlin"))
 
 // The generated Kotlin folder is part of the main source set, so ktlint must run after it is staged.
 tasks.matching { it.name.startsWith("runKtlint") }.configureEach { dependsOn(mobileAssets) }
