@@ -1,6 +1,13 @@
 [
   {
     "platform": "mobile",
+    "version": "0.1.0-alpha.18",
+    "date": "2026-12-10",
+    "channel": "development",
+    "notes": "Updated components\n\n• The libraries the app is built on are updated to current versions, with their security fixes, and the app is built with newer Android tools.\n• On-device dictation uses Moonshine Voice 0.1.6.\n• There are no changes to how the app looks or works."
+  },
+  {
+    "platform": "mobile",
     "version": "0.1.0-alpha.17",
     "date": "2026-11-23",
     "channel": "development",
