@@ -18,7 +18,9 @@ The icon source is [the DazeDev logo](../apps/desktop/public/brand.svg). Desktop
 
 ## Linux packages
 
-Build Linux packages on Ubuntu 22.04. From `apps/desktop`, after the checks above, run `node scripts/prepare-runtime.mjs`, `node scripts/collect-licenses.mjs`, the Tauri build below, `bash scripts/rename-deb.sh src-tauri/target/release/bundle/deb/*.deb` and `bash scripts/package-unix.sh`. This produces:
+Use the licence files checked into `src-tauri/licenses/`. Running `node scripts/collect-licenses.mjs` overwrites `THIRD-PARTY-LICENSES.txt` and drops the notes for Monaco Editor, DOMPurify, Parakeet and vt100.
+
+Build Linux packages on Ubuntu 22.04. From `apps/desktop`, after the checks above, run `node scripts/prepare-runtime.mjs`, the Tauri build below, `bash scripts/rename-deb.sh src-tauri/target/release/bundle/deb/*.deb` and `bash scripts/package-unix.sh`. This produces:
 
 - `dazedev_<version>_amd64.deb`: package `dazedev` (scripts/rename-deb.sh renames Tauri's `daze-dev`). It installs `/usr/bin/DazeDev`, the voice runtimes in `/usr/lib/DazeDev/runtime`, and a desktop menu entry. apt installs WebKitGTK 4.1, GTK 3, BLAS (`libblas3`), libgomp1 and libssl3. python3, tmux and the GStreamer PulseAudio plugins are Recommends.
 - `DazeDev_<version>_amd64.AppImage`: self-contained, including WebKitGTK and GStreamer from Ubuntu 22.04. It needs FUSE 2 (`libfuse2`/`libfuse2t64`) to run directly.

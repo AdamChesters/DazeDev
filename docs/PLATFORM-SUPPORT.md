@@ -2,7 +2,7 @@
 
 | Application | Code and build                                         | Current boundary                                                                                                                                                        |
 | ----------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Desktop     | `apps/desktop`, Svelte and Tauri                       | Windows is the qualified platform. Linux x64 test packages (.deb, AppImage, portable archive) are CI-verified in Mint containers; see below. macOS remains unvalidated. |
+| Desktop     | `apps/desktop`, Svelte and Tauri                       | Windows is the qualified platform. See below for the Linux x64 results from 0.3.9-alpha.0. macOS remains unvalidated. |
 | Android     | `apps/android`, Kotlin and Compose, Android 9 or newer | SSH/tmux companion with host/workspace folders and one interactive terminal at a time. Separate application ID and device settings.                                     |
 
 Android uses the desktop host helper over authenticated SSH. Hosts need Python 3 and tmux. Saved workspace layouts stay intact; the phone uses them to order terminal rows. Credentials stay on the device. A changed workspace revision keeps an unsaved draft locally. Reload the host profile, then review and reapply edits that do not conflict with newer changes. Windows-local broker sessions are not available through this SSH transport.
@@ -17,7 +17,7 @@ Android and desktop releases are independent. Android tags use `android/v…`; d
 
 ## Linux desktop test packages
 
-Build and verification steps are in [building](BUILDING.md#linux-packages). Status as of 0.3.9-alpha.0:
+Build and verification steps are in [building](BUILDING.md#linux-packages). The checks below ran on 0.3.9-alpha.0. The Linux build has yet to be tested with the Tauri 2.13 and webkit2gtk 3.1 dependencies in 0.3.16-alpha.0.
 
 | Check (CI run 39013076056, 17 October 2026)                                                                     | Mint 21.3 container | Mint 22.3 container |
 | --------------------------------------------------------------------------------------------------------------- | ------------------- | ------------------- |
@@ -29,7 +29,7 @@ Build and verification steps are in [building](BUILDING.md#linux-packages). Stat
 | AppImage starts, window maps and the interface paints; settings in the XDG folder                               | Pass                | Pass                |
 | Package removal                                                                                                 | Pass                | Pass                |
 
-The build job also passes the frontend gate, Rust tests, transport smoke test, Parakeet and Whisper Small voice checks, and the portable-archive startup check on Ubuntu 22.04. These are containers with a virtual display and a virtual audio source, run as an ordinary user with the WebKit sandbox enabled. They are not physical machines. The `linuxmintd/mint22.3-amd64` image reports Ubuntu 24.04 in `/etc/os-release`; its apt sources are Mint 22.3 (zena).
+The build job also passed the frontend gate, Rust tests, transport smoke test, Parakeet and Whisper Small voice checks, and the portable-archive startup check on Ubuntu 22.04. These are containers with a virtual display and a virtual audio source, run as an ordinary user with the WebKit sandbox enabled. They are not physical machines. The `linuxmintd/mint22.3-amd64` image reports Ubuntu 24.04 in `/etc/os-release`; its apt sources are Mint 22.3 (zena).
 
 Linux behaviour that differs from Windows:
 
