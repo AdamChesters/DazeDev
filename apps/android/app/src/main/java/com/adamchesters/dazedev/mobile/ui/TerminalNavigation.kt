@@ -90,3 +90,65 @@ fun DraftReview(
         }
     }
 }
+
+@Composable
+internal fun TerminalSessions(
+    host: com.adamchesters.dazedev.mobile.host.HostSnapshot,
+    state: DazeDevMobileUiState,
+    sessions: SessionController,
+    onDismiss: () -> Unit,
+    replace: (() -> Unit) -> Unit,
+) {
+    var creating by remember { mutableStateOf(false) }
+    var ending by remember { mutableStateOf<com.adamchesters.dazedev.mobile.tmux.TmuxSession?>(null) }
+    val enabled = host.phase == ConnectionPhase.Connected && !host.creating && host.ending == null
+    LaunchedEffect(host.profile.id) { sessions.refreshTerminalSessions() }
+    if (creating) {
+        NewSessionDialog(
+            defaultDirectory = host.profile.workingDirectory,
+            isCreating = !enabled,
+            repositories = host.repositories,
+            agents = host.agents,
+            folders = emptyList(),
+            onDismiss = { creating = false },
+            onCreate = { launch -> replace { sessions.createInTerminal(launch) } },
+            inPlace = true,
+        )
+        return
+    }
+    ending?.let { session ->
+        EndSessionDialog(session.name, session.attachedClients, { ending = null }) {
+            ending = null
+            sessions.endSession(session.id, session.stamp, session.name, fromTerminal = true)
+        }
+        return
+    }
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("tmux sessions", style = MaterialTheme.typography.headlineSmall)
+                Text(state.selectedTargetLabel + " · " + state.selectedSessionName.orEmpty())
+                Row {
+                    TextButton(onClick = onDismiss) { Text("Back") }
+                    TextButton(onClick = sessions::refreshTerminalSessions, enabled = enabled) { Text("Refresh") }
+                }
+                Button(onClick = { creating = true }, enabled = enabled) { Text("Create tmux session") }
+                Text(if (state.selectedSessionId == "") "Joining replaces this shell. It does not move running programs into tmux." else "Joining another session detaches this terminal. The previous session keeps running.")
+                if (state.selectedPaneId != null) Text("The workspace will remember your choice.")
+                LazyColumn(Modifier.weight(1f)) {
+                    if (host.sessions.isEmpty()) item { Text(if (host.sessionsLoaded) "No tmux sessions on this host." else "Loading sessions…") }
+                    items(host.sessions, key = { it.id }) { session ->
+                        val current = session.id == state.selectedSessionId && session.stamp == state.selectedStamp
+                        HorizontalDivider()
+                        Text(session.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp))
+                        Text("${session.windowCount} windows · ${session.attachedClients} attached")
+                        Row {
+                            TextButton(onClick = { replace { sessions.join(session) } }, enabled = enabled && !current) { Text(if (current) "Current" else "Join") }
+                            TextButton(onClick = { ending = session }, enabled = enabled) { Text("End session", color = MaterialTheme.colorScheme.error) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

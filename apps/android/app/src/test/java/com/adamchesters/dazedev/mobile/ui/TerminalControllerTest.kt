@@ -112,6 +112,35 @@ class TerminalControllerTest {
         ) = terminal.terminalMeasured(ui.value.terminalEpoch, cols, rows)
     }
 
+    @Test fun plainShellDoesNotReattachOrReuseTheOldInputTarget() =
+        runTest {
+            val s = Setup(this)
+            advanceUntilIdle()
+            val row =
+                com.adamchesters.dazedev.mobile.host
+                    .TerminalRow("p", "shell", "", "", "h", "key", "/tmp", plainShell = true)
+            s.terminal.openRow(s.host, row)
+            s.measure(80, 24)
+            advanceUntilIdle()
+            assertEquals(
+                "/tmp",
+                s.opener.requests
+                    .single()
+                    .shellDirectory,
+            )
+            val token = s.terminal.prepareInputTarget()
+            assertTrue(s.terminal.validateInputTarget(token))
+            s.terminal.linkLost(s.host.profile.id, "lost")
+            s.terminal.reattach(s.host.profile.id)
+            advanceUntilIdle()
+            assertEquals(1, s.opener.requests.size)
+            s.terminal.openRow(s.host, row)
+            s.measure(80, 24)
+            advanceUntilIdle()
+            assertFalse(s.terminal.validateInputTarget(token))
+            s.scope.cancel()
+        }
+
     @Test fun attachesAtTheMeasuredSize() =
         runTest {
             val s = Setup(this)

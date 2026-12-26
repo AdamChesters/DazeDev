@@ -64,7 +64,28 @@ fun DazeDevMobileApp(viewModel: MainViewModel) {
                 openDictionary = viewModel.dictionary::show,
             )
         }
-    BackHandler(enabled = uiState.screen != Screen.Hosts, onBack = viewModel::back)
+    var showTmux by remember(uiState.terminalEpoch) { mutableStateOf(false) }
+    var pendingClose by remember(uiState.terminalEpoch) { mutableStateOf<(() -> Unit)?>(null) }
+
+    fun replaceView(action: () -> Unit) {
+        if (uiState.selectedSessionId == "" && terminalLink?.connected == true) pendingClose = action else action()
+    }
+
+    BackHandler(enabled = uiState.screen != Screen.Hosts || uiState.groupConnectionHost != null) { replaceView(viewModel::back) }
+    pendingClose?.let { action ->
+        AlertDialog(
+            onDismissRequest = { pendingClose = null },
+            title = { Text("Close this SSH shell?") },
+            text = { Text("Programs running in this shell may stop. The saved terminal remains in your workspace.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    pendingClose = null
+                    action()
+                }) { Text("Close shell") }
+            },
+            dismissButton = { TextButton(onClick = { pendingClose = null }) { Text("Cancel") } },
+        )
+    }
 
     val privateKeyPicker =
         rememberLauncherForActivityResult(
@@ -142,7 +163,7 @@ fun DazeDevMobileApp(viewModel: MainViewModel) {
     ) { contentPadding ->
         val screen = uiState.screen
         when {
-            screen == Screen.Hosts -> {
+            screen == Screen.Hosts && uiState.groupConnectionHost == null -> {
                 HostWorkspaceScreen(uiState, contentPadding, viewModel)
             }
 
@@ -156,6 +177,7 @@ fun DazeDevMobileApp(viewModel: MainViewModel) {
                     contentPadding = contentPadding,
                     onPickPrivateKey = { privateKeyPicker.launch(arrayOf("*/*")) },
                     onConnect = viewModel::connect,
+                    onSkip = viewModel::skipHost,
                     onCancel = viewModel::cancelConnection,
                     onRemove = viewModel::removeHost,
                 )
@@ -184,16 +206,17 @@ fun DazeDevMobileApp(viewModel: MainViewModel) {
                 TerminalScreen(
                     uiState = terminalState,
                     contentPadding = contentPadding,
-                    onBack = viewModel::leaveTerminal,
-                    onRefresh = viewModel::refreshTerminal,
+                    onBack = { replaceView(viewModel::leaveTerminal) },
+                    onTmux = { showTmux = true },
+                    onRefresh = { replaceView(viewModel::refreshTerminal) },
                     onSend = viewModel::sendInput,
                     onSettings = viewModel::readTmuxSettings,
                     onSwitchTerminal = { showSwitcher = true },
-                    onSelectTab = viewModel::selectPane,
+                    onSelectTab = { row -> if (row.paneId != uiState.selectedPaneId) replaceView { viewModel.selectPane(row) } },
                     onWindows = viewModel::readWindows,
                     onPrepareTarget = viewModel::prepareInputTarget,
                     onValidateTarget = viewModel::validateInputTarget,
-                    onReconnect = viewModel::reconnectTerminal,
+                    onReconnect = { replaceView(viewModel::reconnectTerminal) },
                     onMeasured = viewModel::terminalMeasured,
                     tools = terminalTools,
                     onMessage = { text ->
@@ -207,6 +230,22 @@ fun DazeDevMobileApp(viewModel: MainViewModel) {
         }
     }
 
+    if (showTmux && uiState.screen is Screen.Terminal) {
+        val hosts by viewModel.terminalHosts.collectAsStateWithLifecycle()
+        val target = hosts.firstOrNull { it.profile.id == uiState.selectedTargetHost }
+        if (target != null) {
+            TerminalSessions(
+                target,
+                uiState,
+                viewModel.sessions,
+                onDismiss = { showTmux = false },
+                replace = { action ->
+                    showTmux = false
+                    replaceView(action)
+                },
+            )
+        }
+    }
     if (showSwitcher) {
         TerminalSwitcher(uiState, { showSwitcher = false }) { hostId, row ->
             val folder =
@@ -215,9 +254,11 @@ fun DazeDevMobileApp(viewModel: MainViewModel) {
                     ?.folders
                     ?.firstOrNull { it.rows.any { pane -> pane.paneId == row.paneId } }
             showSwitcher = false
-            viewModel.selectHost(hostId)
-            viewModel.selectFolder(folder?.id)
-            viewModel.selectPane(row)
+            replaceView {
+                viewModel.selectHost(hostId)
+                viewModel.selectFolder(folder?.id)
+                viewModel.selectPane(row)
+            }
         }
     }
     if (uiState.groupConnectPrompt) {
@@ -251,7 +292,7 @@ fun DazeDevMobileApp(viewModel: MainViewModel) {
                     if (replacement != null) {
                         "“${stale.name}” was closed or its tmux server restarted. A session with the same name is running now. Open it and update this saved terminal?"
                     } else {
-                        "No session named “${stale.name}” is running now. Go back to start a new one or pick another session."
+                        "No session named “${stale.name}” is running now. Choose another tmux session or create one here."
                     },
                 )
             },
@@ -261,11 +302,11 @@ fun DazeDevMobileApp(viewModel: MainViewModel) {
                 } else {
                     TextButton(onClick = {
                         viewModel.dismissStaleSession()
-                        viewModel.leaveTerminal()
-                    }) { Text("Back") }
+                        showTmux = true
+                    }) { Text("Choose tmux session") }
                 }
             },
-            dismissButton = { if (replacement != null) TextButton(onClick = viewModel::dismissStaleSession) { Text("Not now") } },
+            dismissButton = { TextButton(onClick = viewModel::dismissStaleSession) { Text("Not now") } },
         )
     }
     HostDialogs(uiState, viewModel) { error -> coroutineScope.launch { snackbarHostState.showSnackbar(error) } }

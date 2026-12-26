@@ -81,7 +81,10 @@ internal fun NewSessionDialog(
     onDismiss: () -> Unit,
     onCreate: (SessionLaunch) -> Unit,
     initialWorkspace: String = "",
+    inPlace: Boolean = false,
+    onShell: ((SessionLaunch) -> Unit)? = null,
 ) {
+    var plain by rememberSaveable { mutableStateOf(false) }
     var workspace by rememberSaveable { mutableStateOf(initialWorkspace) }
     var workspaceName by rememberSaveable { mutableStateOf("") }
     var count by rememberSaveable { mutableStateOf("1") }
@@ -97,15 +100,24 @@ internal fun NewSessionDialog(
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("New terminal · ${step + 1}/3", style = MaterialTheme.typography.headlineSmall)
+                Text(if (plain) "New SSH shell" else "New tmux session · ${step + 1}/3", style = MaterialTheme.typography.headlineSmall)
+                if (step == 0 && onShell != null) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(selected = plain, onClick = { plain = true }, label = { Text("Plain shell") })
+                        FilterChip(selected = !plain, onClick = { plain = false }, label = { Text("tmux session") })
+                    }
+                    Text(if (plain) "Starts a fresh shell each time. Closing it or losing SSH can stop running work." else "Keeps running after you disconnect. Other devices can join.")
+                }
                 when (step) {
                     0 -> {
-                        OutlinedTextField(name, { name = it }, label = { Text("Session name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(name, { name = it }, label = { Text(if (plain) "Terminal name" else "Session name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                         OutlinedTextField(path, { path = it }, label = { Text("Working directory") }, supportingText = { Text("Absolute path, or blank for your home directory") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                        OutlinedTextField(workspaceName, { workspaceName = it }, label = { Text("New workspace name (optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                        OutlinedTextField(count, { count = it }, label = { Text("Terminal count (1–8)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                        FilterChip(selected = workspace.isBlank(), onClick = { workspace = "" }, label = { Text("New workspace") })
-                        folders.forEach { folder -> FilterChip(selected = workspace == folder.id, onClick = { workspace = folder.id }, label = { Text("Add to ${folder.name}") }) }
+                        if (!inPlace) {
+                            OutlinedTextField(workspaceName, { workspaceName = it }, label = { Text("New workspace name (optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                            if (!plain) OutlinedTextField(count, { count = it }, label = { Text("Terminal count (1–8)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                            FilterChip(selected = workspace.isBlank(), onClick = { workspace = "" }, label = { Text("New workspace") })
+                            folders.forEach { folder -> FilterChip(selected = workspace == folder.id, onClick = { workspace = folder.id }, label = { Text("Add to ${folder.name}") }) }
+                        }
                         repositories.forEach { repo -> TextButton(onClick = { path = repo }) { Text(repo) } }
                     }
 
@@ -140,14 +152,23 @@ internal fun NewSessionDialog(
                     }
 
                     else -> {
-                        Text("$count terminals · ${workspaceName.ifBlank {name}}\n$name\n${path.ifBlank {"Home directory"}}\n${capability?.name ?: agent} ${model.ifBlank {"default model"}} ${effort.ifBlank {"default effort"}}\n${identity.ifBlank {"Default host identity"}}")
+                        if (!inPlace) Text("$count terminals · ${workspaceName.ifBlank { name }}")
+                        Text("$name\n${path.ifBlank {"Home directory"}}\n${capability?.name ?: agent} ${model.ifBlank {"default model"}} ${effort.ifBlank {"default effort"}}\n${identity.ifBlank {"Default host identity"}}")
                         if (brief.isNotBlank() && capability?.prompt != false) Text(brief)
                         Text("Start opens this command on the selected host. No agent installation is performed.")
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     TextButton(onClick = { if (step > 0) step-- else onDismiss() }) { Text(if (step > 0) "Back" else "Cancel") }
-                    Button(onClick = { if (step < 2) step++ else onCreate(SessionLaunch(name, path, agent, model, effort, identity, if (capability?.prompt == false) "" else brief, workspaceId = workspace, workspaceName = workspaceName.ifBlank { name }, count = count.toIntOrNull() ?: 1)) }, enabled = !isCreating && name.matches(Regex("[\\w-]+")) && (path.isBlank() || path.startsWith('/')) && (count.toIntOrNull() ?: 0) in 1..8) { Text(if (step < 2) "Next" else "Start") }
+                    Button(onClick = {
+                        if (plain) {
+                            onShell?.invoke(SessionLaunch(name, path, "shell", workspaceId = workspace, workspaceName = workspaceName.ifBlank { name }))
+                        } else if (step < 2) {
+                            step++
+                        } else {
+                            onCreate(SessionLaunch(name, path, agent, model, effort, identity, if (capability?.prompt == false) "" else brief, workspaceId = workspace, workspaceName = workspaceName.ifBlank { name }, count = count.toIntOrNull() ?: 1))
+                        }
+                    }, enabled = !isCreating && name.matches(Regex("[\\w-]+")) && (path.isBlank() || path.startsWith('/')) && (plain || (count.toIntOrNull() ?: 0) in 1..8)) { Text(if (!plain && step < 2) "Next" else "Start") }
                 }
             }
         }

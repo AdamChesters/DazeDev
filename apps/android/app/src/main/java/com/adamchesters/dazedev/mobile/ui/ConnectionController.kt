@@ -90,7 +90,7 @@ class ConnectionController(
                 ui.update { it.copy(profile = owner.profile, selectedFolder = selected.folderId) }
                 sync(force = true)
             }
-            terminal.openSession(h, selected.row.sessionId, selected.row.stamp, selected.row.name)
+            terminal.openRow(h, selected.row)
         } else {
             terminal.resume(h)
         }
@@ -105,10 +105,6 @@ class ConnectionController(
     }
 
     fun selectPane(row: TerminalRow) {
-        if (row.plainShell) {
-            ui.message("${row.name} is a plain shell inside the desktop app, so other devices cannot join it. On the desktop, use its tmux button to run it in a tmux session.")
-            return
-        }
         if (row.hostKey.isBlank()) {
             ui.message("This terminal has no saved host identity. Open its host's session list and adopt it again.")
             return
@@ -118,7 +114,7 @@ class ConnectionController(
         val target = state.destination(row)
         if (target.connected) {
             val h = registry.entry(target.host?.profile?.id) ?: return
-            terminal.openSession(h, row.sessionId, row.stamp, row.name)
+            terminal.openRow(h, row)
             return
         }
         val profile = target.profile()

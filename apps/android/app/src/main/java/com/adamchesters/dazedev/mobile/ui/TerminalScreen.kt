@@ -110,6 +110,7 @@ fun TerminalScreen(
     onSwitchTerminal: () -> Unit,
     onSelectTab: (com.adamchesters.dazedev.mobile.host.TerminalRow) -> Unit = {},
     onWindows: () -> Unit,
+    onTmux: () -> Unit,
     onPrepareTarget: suspend () -> String,
     onValidateTarget: suspend (String) -> Boolean,
     onMessage: (String) -> Unit,
@@ -117,6 +118,7 @@ fun TerminalScreen(
     onMeasured: (Long, Int, Int) -> Unit = { _, _, _ -> },
     tools: TerminalTools = TerminalTools(),
 ) {
+    val plain = uiState.selectedSessionId == ""
     val connected =
         uiState.terminal
             ?.state
@@ -382,7 +384,7 @@ fun TerminalScreen(
             windowInsets = WindowInsets(0, 0, 0, 0),
             navigationIcon = {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back to sessions")
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = if (plain) "Close shell" else "Detach")
                 }
             },
             title = {
@@ -396,7 +398,7 @@ fun TerminalScreen(
                             fontFamily = FontFamily.Monospace,
                         )
                         Text(
-                            text = "tmux on ${uiState.selectedTargetLabel} · switch",
+                            text = if (plain) "Shell · ${uiState.selectedTargetLabel}" else "tmux · ${uiState.selectedTargetLabel}",
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             style = MaterialTheme.typography.bodyMedium,
@@ -447,8 +449,11 @@ fun TerminalScreen(
                             )
                         }
                     }
-                    IconButton(onClick = onRefresh) {
-                        Icon(Icons.Rounded.Refresh, contentDescription = "Refresh terminal")
+                    TextButton(onClick = onTmux, enabled = !showDraft && voiceStatus.phase == VoiceInputPhase.Idle && !submitting && !startingVoice) { Text("tmux") }
+                    if (!plain) {
+                        IconButton(onClick = onRefresh) {
+                            Icon(Icons.Rounded.Refresh, contentDescription = "Refresh terminal")
+                        }
                     }
                 }
             },
@@ -488,7 +493,14 @@ fun TerminalScreen(
                         onReconnect()
                     }, Modifier.fillMaxSize(), uiState.extraKeys, tools.link, uiState.terminalFont)
                 }
-                val problem = uiState.terminalError ?: if (stream != null && !connected) "Terminal disconnected. Input typed now is not sent." else null
+                val problem =
+                    uiState.terminalError ?: if (plain && stream != null && !connected) {
+                        "This shell has ended."
+                    } else if (stream != null && !connected) {
+                        "Terminal disconnected. Input typed now is not sent."
+                    } else {
+                        null
+                    }
                 if (activity != TerminalHostActivity.None) {
                     Surface(Modifier.fillMaxSize(), color = TerminalBackground.copy(alpha = 0.92f)) {
                         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -518,7 +530,7 @@ fun TerminalScreen(
                         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(problem, color = TerminalForeground, style = MaterialTheme.typography.bodyLarge)
                             Spacer(Modifier.size(12.dp))
-                            if (!uiState.staleSession) Button(onClick = onReconnect) { Text("Reconnect") }
+                            if (!uiState.staleSession) Button(onClick = onReconnect) { Text(if (plain) "Start new shell" else "Reconnect") }
                         }
                     }
                 } else if (stream == null) {
@@ -569,7 +581,8 @@ fun TerminalScreen(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     SheetGroup("Terminal") {
-                        TextButton(onClick = { act(onWindows) }) { Text("Windows") }
+                        TextButton(onClick = { act(onBack) }) { Text(if (plain) "Close shell" else "Detach") }
+                        if (!plain) TextButton(onClick = { act(onWindows) }) { Text("Windows") }
                         TextButton(onClick = { act { showFind = true } }) { Text("Find") }
                         TextButton(onClick = { act { terminalController.call("selectAll") } }) { Text("Select all") }
                         TextButton(onClick = { act { terminalController.call("clearSelection") } }) { Text("Clear selection") }
@@ -608,7 +621,7 @@ fun TerminalScreen(
                         TextButton(onClick = { act { tools.broadcast("") } }) { Text("Broadcast") }
                         TextButton(onClick = { act { uploadPicker.launch(arrayOf("*/*")) } }) { Text("Upload file") }
                     }
-                    TextButton(onClick = { act(onSettings) }) { Text("Settings") }
+                    if (!plain) TextButton(onClick = { act(onSettings) }) { Text("Settings") }
                 }
             }
         }

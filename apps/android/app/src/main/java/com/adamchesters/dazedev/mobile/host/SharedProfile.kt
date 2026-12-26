@@ -60,6 +60,7 @@ class SharedProfile(
         paneId: String,
         sessionId: String,
         stamp: String,
+        replacement: com.adamchesters.dazedev.mobile.tmux.TmuxSession? = null,
     ): Boolean {
         require(Regex("\\$[0-9]+").matches(sessionId) && stamp.isNotBlank()) { "Invalid tmux session." }
         val workspaces = document.getJSONArray("workspaces")
@@ -70,6 +71,10 @@ class SharedProfile(
                 val pane = panes.getJSONObject(j)
                 if (pane.optString("id") == paneId) {
                     pane.put("sessionId", sessionId).put("stamp", stamp)
+                    if (replacement != null) {
+                        pane.put("name", replacement.name).put("shell", false).put("agent", replacement.currentCommand)
+                        for (field in listOf("model", "effort", "identity", "operation", "repo", "directory")) pane.put(field, "")
+                    }
                     changed = true
                 }
             }

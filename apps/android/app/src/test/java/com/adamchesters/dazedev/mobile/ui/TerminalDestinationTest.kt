@@ -8,6 +8,18 @@ import org.junit.Test
 class TerminalDestinationTest {
     private val owner = ConnectionProfile(host = "owner", username = "user", id = "owner")
 
+    @Test fun connectAllSkipsBusyHostsAndKeepsPasswordsSeparate() {
+        val password = HostSummary(owner.copy(authMethod = AuthMethod.Password), ConnectionPhase.Disconnected, 0)
+        val tailscale = password.copy(profile = owner.copy(id = "tail", authMethod = AuthMethod.TailscaleSsh))
+        val stored = password.copy(profile = owner.copy(id = "key", keyStored = true))
+        val remembered = password.copy(profile = owner.copy(id = "remembered", keyStored = true, rememberPassphrase = true))
+        val hosts = listOf(password, tailscale, stored, remembered, tailscale.copy(phase = ConnectionPhase.Connected), password.copy(phase = ConnectionPhase.Connecting), stored.copy(reconnecting = true))
+        val (automatic, interactive) = hosts.connectionBatch { it == "key" }
+        assertEquals(listOf(tailscale, stored, remembered), automatic)
+        assertEquals(listOf(password), interactive)
+        assertEquals(listOf(password, stored), hosts.connectionBatch { false }.second)
+    }
+
     private fun row(
         key: String = "machine-b:user:other-socket",
         details: HostReference? = null,
@@ -24,10 +36,12 @@ class TerminalDestinationTest {
         assertEquals("other-socket", target.profile().socket)
     }
 
-    @Test fun desktopPlainShellsSayTheyCannotBeJoined() {
-        val target = DazeDevMobileUiState(profile = owner).destination(row().copy(sessionId = "", plainShell = true))
-        assertEquals("Desktop only", target.action)
-        assertEquals("Plain shell in the desktop app", target.status)
+    @Test fun plainShellStartsFreshOnTheConnectedHost() {
+        val row = row().copy(sessionId = "", plainShell = true)
+        val host = HostSummary(owner, ConnectionPhase.Connected, 1, row.hostKey)
+        val target = DazeDevMobileUiState(profile = owner, hosts = listOf(host)).destination(row)
+        assertEquals("New shell", target.action)
+        assertEquals("Plain SSH shell", target.status)
     }
 
     @Test fun freshPhoneUsesNonSecretTailscaleDetails() {

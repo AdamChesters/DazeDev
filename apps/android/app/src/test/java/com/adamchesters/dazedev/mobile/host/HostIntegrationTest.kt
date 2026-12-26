@@ -69,6 +69,20 @@ class HostIntegrationTest {
                         .put("agent", "shell")
                         .put("path", File(folder, "home").absolutePath)
                         .put("operation", UUID.randomUUID().toString())
+                val shell = TerminalStream(ssh, scope)
+                try {
+                    val directory = File(folder, "$socket shell's folder").apply { mkdir() }
+                    shell.attach(socket, "", "", 80, 24, shellDirectory = directory.absolutePath)
+                    assertTrue(shell.send("pwd\r".toByteArray()))
+                    val text = StringBuilder()
+                    withTimeout(10_000) {
+                        shell.output.first { text.append(it.toString(Charsets.UTF_8)).contains(directory.absolutePath) }
+                    }
+                    assertEquals(0, (client.request("sessions") as JSONArray).length())
+                    shell.cancelCopyMode()
+                } finally {
+                    shell.close()
+                }
                 val session = client.request("create", args) as JSONObject
                 assertEquals(session.getString("id"), (other.request("create", args) as JSONObject).getString("id"))
                 val target = JSONObject().put("id", session.getString("id")).put("stamp", session.getString("stamp"))

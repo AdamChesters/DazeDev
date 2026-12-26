@@ -23,7 +23,7 @@ fun WorkspaceTerminals(
     var selected by remember(folder?.id) { mutableStateOf(setOf<String>()) }
     var removing by remember(folder?.id) { mutableStateOf<TerminalRow?>(null) }
     removing?.let { row ->
-        AlertDialog(onDismissRequest = { removing = null }, title = { Text("Remove from workspace?") }, text = { Text("Remove ${row.name} from ${folder?.name.orEmpty()} on every device. Its tmux session keeps running, and + Terminal on the Workspaces screen still lists it.") }, confirmButton = {
+        AlertDialog(onDismissRequest = { removing = null }, title = { Text("Remove from workspace?") }, text = { Text(if (row.plainShell) "Remove the saved shell shortcut from this workspace on every device?" else "Remove ${row.name} from ${folder?.name.orEmpty()} on every device. Its tmux session keeps running, and you can join it from tmux sessions.") }, confirmButton = {
             TextButton(onClick = {
                 viewModel.removeTerminal(row.paneId)
                 removing = null
@@ -56,7 +56,7 @@ fun WorkspaceTerminals(
                         if (grouping) Checkbox(checked = row.paneId in selected, onCheckedChange = { checked -> selected = if (checked) selected + row.paneId else selected - row.paneId })
                         Box(Modifier.weight(1f)) { TerminalHostCard(state, row, { if (grouping) selected = if (row.paneId in selected) selected - row.paneId else selected + row.paneId else viewModel.selectPane(row) }, if (group == null) "" else "Tab group ${folder!!.tabGroups.indexOf(group) + 1}") }
                         val local = state.localGroupId != null
-                        if (!grouping && (group != null || local || !row.plainShell)) {
+                        if (!grouping) {
                             Box {
                                 IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, contentDescription = "${row.name} options") }
                                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
@@ -71,7 +71,7 @@ fun WorkspaceTerminals(
                                             menu = false
                                             viewModel.removeLocalTerminalView(row.paneId)
                                         })
-                                    } else if (!row.plainShell) {
+                                    } else {
                                         DropdownMenuItem(text = { Text("Remove from workspace") }, onClick = {
                                             menu = false
                                             removing = row

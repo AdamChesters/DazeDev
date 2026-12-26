@@ -32,6 +32,7 @@ data class AttachRequest(
     val browser: JSONObject?,
     /** Attach with tmux's ignore-size flag, so this phone does not resize other devices. */
     val ignoreSize: Boolean = false,
+    val shellDirectory: String? = null,
 )
 
 /** Opens terminals; a failed or cancelled attach leaves nothing open. */
@@ -51,7 +52,7 @@ object SshTerminalOpener : TerminalOpener {
     ): TerminalLink {
         val stream = TerminalStream(ssh, scope)
         try {
-            stream.attach(request.socket, request.id, request.stamp, request.cols, request.rows, request.browser, request.ignoreSize)
+            stream.attach(request.socket, request.id, request.stamp, request.cols, request.rows, request.browser, request.ignoreSize, request.shellDirectory)
         } catch (e: Throwable) {
             stream.close()
             throw e

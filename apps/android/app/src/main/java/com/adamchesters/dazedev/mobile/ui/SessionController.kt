@@ -3,8 +3,10 @@ package com.adamchesters.dazedev.mobile.ui
 import com.adamchesters.dazedev.mobile.data.ProfileStore
 import com.adamchesters.dazedev.mobile.host.HostEntry
 import com.adamchesters.dazedev.mobile.host.HostRegistry
+import com.adamchesters.dazedev.mobile.host.HostReplies
 import com.adamchesters.dazedev.mobile.host.SessionLaunch
 import com.adamchesters.dazedev.mobile.host.SharedProfile
+import com.adamchesters.dazedev.mobile.tmux.TmuxSession
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.json.JSONObject
@@ -69,7 +71,10 @@ class SessionController(
         }
     }
 
-    fun createSession(launch: SessionLaunch) {
+    fun createSession(
+        launch: SessionLaunch,
+        plainShell: Boolean = false,
+    ) {
         val h = current() ?: return
         if (h.creating) return
         if (store.draft(h.profile.id) != null) {
@@ -84,6 +89,7 @@ class SessionController(
                 launch
                     .arguments()
                     .apply { remove("operation") }
+                    .put("plainShell", plainShell)
                     .put("count", launch.count)
                     .put("workspaceId", launch.workspaceId)
                     .put("workspaceName", launch.workspaceName)
@@ -97,7 +103,13 @@ class SessionController(
                 var workspaceId = launch.workspaceId
                 for (i in 0 until launch.count) {
                     val args = launch.arguments().put("operation", "$operation-$i").put("name", if (launch.count == 1) launch.name else "${launch.name}-${i + 1}")
-                    val session = h.link.request("create", args) as JSONObject
+                    val session =
+                        if (plainShell) {
+                            require(launch.agent == "shell" && launch.count == 1)
+                            JSONObject().put("id", "").put("stamp", "").put("name", launch.name)
+                        } else {
+                            h.link.request("create", args) as JSONObject
+                        }
                     created.add(session)
                     val saved =
                         session
@@ -108,12 +120,19 @@ class SessionController(
                             .put("operation", "$operation-$i")
                     workspaceId = draft.addSession(h.profile.id, h.fingerprint, saved, launch.path, workspaceId, launch.workspaceName)
                 }
+                val row =
+                    draft
+                        .folders()
+                        .first { it.id == workspaceId }
+                        .rows
+                        .takeLast(launch.count)
+                        .first()
                 registry.save(h, draft)
                 store.completeLaunch(h.profile.id, request)
                 registry.refresh(h)
-                val first = created.first()
                 if (terminal.generation == navigationGeneration && current() === h && ui.value.screen != Screen.Hosts) {
-                    terminal.openSession(h, first.getString("id"), first.getString("stamp"), first.getString("name"))
+                    ui.update { it.copy(selectedFolder = workspaceId) }
+                    terminal.openRow(h, row)
                 } else {
                     ui.message("Created ${created.size} terminals on ${h.profile.name.ifBlank { h.profile.host }}.")
                 }
@@ -121,6 +140,47 @@ class SessionController(
                 if (created.isNotEmpty() && draft != null) store.retainDraft(h.profile.id, draft.document, h.shared?.document)
                 ui.message((e.message ?: "Session creation failed.") + " Refresh before retrying; any created sessions and unsaved draft are retained.")
                 runCatching { registry.refresh(h) }
+            } finally {
+                h.creating = false
+                registry.publish()
+            }
+        }
+    }
+
+    fun refreshTerminalSessions() {
+        val h = terminal.openHost() ?: return
+        scope.launch {
+            try {
+                registry.loadSessions(h)
+            } catch (e: Exception) {
+                ui.message(e.message ?: "Could not load tmux sessions.")
+            }
+        }
+    }
+
+    fun join(session: TmuxSession) {
+        val h = terminal.openHost() ?: return
+        if (h.sessions.none { it.id == session.id && it.stamp == session.stamp }) {
+            ui.message("Session changed. Refresh the list.")
+            return
+        }
+        ui.value.selectedPaneId?.let { workspace.rebindPane(it, session, replace = true) }
+        terminal.openSession(h, session.id, session.stamp, session.name)
+    }
+
+    fun createInTerminal(launch: SessionLaunch) {
+        val h = terminal.openHost() ?: return
+        if (h.creating) return
+        val epoch = terminal.generation
+        scope.launch {
+            h.creating = true
+            registry.publish()
+            try {
+                val session = HostReplies.session(h.link.request("create", launch.arguments()) as JSONObject).copy(currentCommand = launch.agent)
+                h.sessions = h.sessions.filterNot { it.id == session.id } + session
+                if (terminal.generation == epoch && terminal.openHost() === h) join(session)
+            } catch (e: Exception) {
+                ui.message(e.message ?: "Could not create tmux session.")
             } finally {
                 h.creating = false
                 registry.publish()
@@ -148,14 +208,17 @@ class SessionController(
         id: String,
         stamp: String,
         name: String,
+        fromTerminal: Boolean = false,
     ) {
-        val h = current() ?: return
+        val h = (if (fromTerminal) terminal.openHost() else current()) ?: return
+        val epoch = terminal.generation
         scope.launch {
             try {
                 h.ending = name
                 registry.publish()
                 h.link.request("destroy", JSONObject().put("id", id).put("stamp", stamp))
-                registry.refresh(h)
+                if (fromTerminal && terminal.generation == epoch && ui.value.selectedSessionId == id && ui.value.selectedStamp == stamp) terminal.leaveTerminal()
+                if (fromTerminal) registry.loadSessions(h) else registry.refresh(h)
             } catch (e: Exception) {
                 ui.message(e.message ?: "Could not end this session.")
             } finally {

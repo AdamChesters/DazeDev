@@ -5,6 +5,7 @@ import com.adamchesters.dazedev.mobile.data.ConnectionProfile
 import com.adamchesters.dazedev.mobile.host.ConnectionPhase
 import com.adamchesters.dazedev.mobile.host.HostEntry
 import com.adamchesters.dazedev.mobile.host.HostRegistry
+import com.adamchesters.dazedev.mobile.host.TerminalRow
 import com.adamchesters.dazedev.mobile.ssh.AttachRequest
 import com.adamchesters.dazedev.mobile.ssh.SshTerminalOpener
 import com.adamchesters.dazedev.mobile.ssh.TerminalLink
@@ -81,6 +82,7 @@ class TerminalController(
     suspend fun currentDirectory(): String? {
         val h = openHost() ?: return null
         val session = ui.value.selectedSessionId ?: return null
+        if (session.isEmpty()) return shellDirectory?.takeIf { it.isNotEmpty() }
         val socket = h.profile.socket
         val command = "tmux ${if (socket.isBlank()) "" else "-L ${ShellQuoter.quote(socket)} "}display-message -p -t ${ShellQuoter.quote(session)} ${ShellQuoter.quote("#{pane_current_path}")}"
         return try {
@@ -96,13 +98,37 @@ class TerminalController(
         }
     }
 
+    private var shellDirectory: String? = null
+
+    fun openRow(
+        h: HostEntry,
+        row: TerminalRow,
+    ) {
+        ui.update { it.copy(selectedPaneId = row.paneId) }
+        if (row.plainShell) {
+            openSession(
+                h,
+                "",
+                java.util.UUID
+                    .randomUUID()
+                    .toString(),
+                row.name,
+                row.directory,
+            )
+        } else {
+            openSession(h, row.sessionId, row.stamp, row.name)
+        }
+    }
+
     fun openSession(
         h: HostEntry,
         id: String,
         stamp: String,
         name: String,
+        directory: String? = null,
     ) {
         closeTerminal()
+        shellDirectory = directory
         ui.update {
             it.withTerminal(h.profile.id, id).copy(
                 selectedSessionName = name,
@@ -120,7 +146,7 @@ class TerminalController(
         opened(h.profile.id, id)
         if (!foreground) return
         val generation = attachmentGeneration
-        attachment = scope.launch { attach(h, id, stamp, name, generation) }
+        attachment = scope.launch { attach(h, id, stamp, name, generation, directory) }
     }
 
     private suspend fun attach(
@@ -129,15 +155,16 @@ class TerminalController(
         stamp: String,
         name: String,
         generation: Long,
+        directory: String?,
     ) {
         var stream: TerminalLink? = null
         try {
-            h.link.request("session_context", JSONObject().put("id", id).put("stamp", stamp), 15_000)
+            if (directory == null) h.link.request("session_context", JSONObject().put("id", id).put("stamp", stamp), 15_000)
             if (generation != attachmentGeneration) return
             val browser =
                 try {
                     // Naming the session lets the helper give it the link opener when it has none.
-                    h.link.request("browser_prepare", JSONObject().put("session", id)) as JSONObject
+                    h.link.request("browser_prepare", JSONObject().apply { if (directory == null) put("session", id) }) as JSONObject
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {
@@ -151,15 +178,15 @@ class TerminalController(
                     delay(200)
                     terminalSize.value
                 } ?: terminalSize.value ?: (80 to 24)
-            val ignoreSize = keepOtherSize() && ignoreSizeSupported(h)
+            val ignoreSize = directory == null && keepOtherSize() && ignoreSizeSupported(h)
             if (generation != attachmentGeneration) return
-            stream = opener.open(h.ssh, scope, AttachRequest(h.profile.socket, id, stamp, size.first, size.second, browser, ignoreSize))
+            stream = opener.open(h.ssh, scope, AttachRequest(h.profile.socket, id, stamp, size.first, size.second, browser, ignoreSize, directory))
             if (generation != attachmentGeneration) {
                 stream.close()
                 return
             }
             terminalSize.value?.let { stream.resize(it.first, it.second) }
-            openLink.value = wrapStream(h, id, name, stream)
+            openLink.value = if (directory == null) wrapStream(h, id, name, stream) else stream
         } catch (e: TimeoutCancellationException) {
             stream?.close()
             if (generation == attachmentGeneration) ui.update { it.copy(terminalError = "The terminal did not connect in time. Try again.") }
@@ -238,7 +265,20 @@ class TerminalController(
     fun refreshTerminal() {
         val s = ui.value
         val h = target() ?: return
-        openSession(h, s.selectedSessionId ?: return, s.selectedStamp ?: return, s.selectedSessionName.orEmpty())
+        val directory = shellDirectory
+        if (directory != null) {
+            openSession(
+                h,
+                "",
+                java.util.UUID
+                    .randomUUID()
+                    .toString(),
+                s.selectedSessionName.orEmpty(),
+                directory,
+            )
+        } else {
+            openSession(h, s.selectedSessionId ?: return, s.selectedStamp ?: return, s.selectedSessionName.orEmpty())
+        }
     }
 
     /** Reattaches the terminal, reconnecting its host first when the link is gone. */
@@ -250,6 +290,11 @@ class TerminalController(
             return
         }
         if (h.phase == ConnectionPhase.Connecting) return
+        if (s.selectedSessionId == "") {
+            leaveTerminal()
+            ui.message("The shell ended. Reconnect the host and open a new shell.")
+            return
+        }
         val session = Triple(s.selectedSessionId ?: return, s.selectedStamp ?: return, s.selectedSessionName.orEmpty())
         resumeAfterConnect = h.profile.id to session
         if (h.unattended || h.profile.authMethod == AuthMethod.TailscaleSsh) {
@@ -283,7 +328,7 @@ class TerminalController(
     /** Opens the shown terminal again after its host reconnected by itself or answered the return check. */
     fun reattach(hostId: String) {
         val s = ui.value
-        if (foreground && s.selectedTargetHost == hostId && s.selectedSessionId != null && openLink.value?.connected != true && attachment?.isActive != true && s.staleSession == null) refreshTerminal()
+        if (foreground && s.selectedTargetHost == hostId && !s.selectedSessionId.isNullOrEmpty() && openLink.value?.connected != true && attachment?.isActive != true && s.staleSession == null) refreshTerminal()
     }
 
     /** Closes the terminal when its host link is lost. */
@@ -300,6 +345,7 @@ class TerminalController(
         val state = ui.value
         val h = target() ?: error("Terminal host is disconnected.")
         require(openLink.value?.connected == true) { "Reconnect this terminal before preparing input." }
+        if (state.selectedSessionId == "") return JSONObject().put("shell", state.selectedStamp).put("host", h.profile.id).toString()
         val args = JSONObject().put("id", state.selectedSessionId).put("stamp", state.selectedStamp)
         val context = h.link.request("session_context", args, 15_000) as String
         val pid = context.split(':').getOrNull(3)?.toIntOrNull() ?: error("Terminal process is unavailable.")
@@ -318,7 +364,9 @@ class TerminalController(
         try {
             val old = JSONObject(token)
             val state = ui.value
-            if (old.getString("host") != state.selectedTargetHost || old.getString("session") != state.selectedSessionId || old.getString("stamp") != state.selectedStamp) {
+            if (old.has("shell")) {
+                state.selectedSessionId == "" && old.getString("shell") == state.selectedStamp && old.getString("host") == state.selectedTargetHost && openLink.value?.connected == true
+            } else if (old.getString("host") != state.selectedTargetHost || old.getString("session") != state.selectedSessionId || old.getString("stamp") != state.selectedStamp) {
                 false
             } else {
                 val fresh = JSONObject(prepareInputTarget())
@@ -336,6 +384,7 @@ class TerminalController(
         onResult: (Any) -> Unit,
     ) {
         val state = ui.value
+        if (state.selectedSessionId.isNullOrEmpty()) return
         val h = target() ?: return
         scope.launch {
             try {
@@ -366,7 +415,7 @@ class TerminalController(
         backgroundDetach = null
         if (!value) {
             // With completion notifications on, the terminal stays attached while its host stays connected.
-            if (keepAttachedInBackground()) return
+            if (keepAttachedInBackground() || ui.value.selectedSessionId == "") return
             backgroundDetach =
                 scope.launch {
                     delay(BACKGROUND_GRACE_MS)
@@ -377,7 +426,7 @@ class TerminalController(
         // A host being checked reattaches when it answers (HostEvent.Checked).
         val h = target()
         val s = ui.value
-        if (s.selectedSessionId != null && s.staleSession == null && attachment?.isActive != true && openLink.value?.connected != true && h?.phase == ConnectionPhase.Connected && !h.checking) {
+        if (!s.selectedSessionId.isNullOrEmpty() && s.staleSession == null && attachment?.isActive != true && openLink.value?.connected != true && h?.phase == ConnectionPhase.Connected && !h.checking) {
             refreshTerminal()
         }
     }

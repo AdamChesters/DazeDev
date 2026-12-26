@@ -60,6 +60,8 @@ data class HostSummary(
     val checking: Boolean = false,
     val reconnecting: Boolean = false,
 ) {
+    val canConnect get() = phase == ConnectionPhase.Disconnected && !reconnecting && profile.host.isNotBlank()
+
     /** What the host list shows for this host. */
     val status get() =
         when {

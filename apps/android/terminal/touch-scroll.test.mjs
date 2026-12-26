@@ -106,3 +106,45 @@ test("slow corrections after a quick swipe stay precise", () => {
   assert.deepEqual(f.lines, [-18, -1, 1]);
   f.dispose();
 });
+
+test("flings decelerate, stop on contact or input, and ignore slow releases", () => {
+  let next = null;
+  globalThis.requestAnimationFrame = (callback) => { next = callback; return 1; };
+  globalThis.cancelAnimationFrame = () => { next = null; };
+  try {
+    const swipe = (duration = 60, type = "pointerup", pause = 5) => {
+      const f = setup();
+      f.send("pointerdown", 50, 100, "touch", 1, 0);
+      f.send("pointermove", 50, 220, "touch", 1, duration);
+      f.send(type, 50, 220, "touch", 1, pause);
+      return f;
+    };
+    for (const args of [[600], [60, "pointercancel"], [60, "pointerup", 100]]) {
+      const f = swipe(...args);
+      assert.equal(next, null);
+      f.dispose();
+    }
+    const f = swipe();
+    for (let t = 85; next && t < 2000; t += 20) {
+      const callback = next;
+      next = null;
+      callback(t);
+    }
+    assert.equal(next, null);
+    assert.ok(f.lines.length > 5);
+    assert.ok(f.lines[1] < f.lines.at(-1));
+    assert.ok(f.lines.every(n => n < 0));
+    f.dispose();
+    const touch = swipe();
+    assert.ok(touch.send("pointerdown", 50, 50).defaultPrevented);
+    assert.equal(next, null);
+    touch.dispose();
+    const input = swipe();
+    input.dispose.stop();
+    assert.equal(next, null);
+    input.dispose();
+  } finally {
+    delete globalThis.requestAnimationFrame;
+    delete globalThis.cancelAnimationFrame;
+  }
+});

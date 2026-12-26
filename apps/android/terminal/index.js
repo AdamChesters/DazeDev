@@ -100,7 +100,10 @@ function typed(data) {
     return;
   }
   // Typing after a wheel scroll first returns tmux or the app to live output.
-  if (!wheeling && wheelNet > 0) returnToLive();
+  if (!wheeling) {
+    disposeTouchScroll.stop();
+    if (wheelNet > 0) returnToLive();
+  }
   if (
     !dispatching &&
     [...data].length === 1 &&
@@ -592,6 +595,7 @@ function wheel(direction, x, y, count) {
   reportScrolled();
 }
 function returnToLive() {
+  disposeTouchScroll.stop();
   if (wheelNet > 0 && term.modes.mouseTrackingMode !== "none") {
     const box = screen.getBoundingClientRect();
     wheel(1, box.left + box.width / 2, box.top + box.height / 2, Math.min(wheelNet, 500));
@@ -687,6 +691,12 @@ const disposeTouchScroll = installTouchScroll(screen, {
     // A long press on a link also offers the link sheet; the app clears the selection if it shows.
     reportTap(event, true);
   },
+});
+screen.addEventListener("pointerdown", (event) => {
+  if (event.defaultPrevented) tapStart = null;
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) disposeTouchScroll.stop();
 });
 screen.addEventListener("contextmenu", (event) => {
   event.preventDefault();

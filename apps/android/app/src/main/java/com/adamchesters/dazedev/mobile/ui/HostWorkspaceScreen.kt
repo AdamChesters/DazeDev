@@ -60,6 +60,10 @@ fun HostWorkspaceScreen(
                 viewModel.createSession(launch)
             },
             initialWorkspace = workspace,
+            onShell = { launch ->
+                newTerminal = null
+                viewModel.sessions.createSession(launch, plainShell = true)
+            },
         )
     }
     if (creatingGroup) {
@@ -112,6 +116,13 @@ fun HostWorkspaceScreen(
                 TextButton(onClick = viewModel::newHost) { Text("+ Add host") }
             }
             LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (state.hosts.isNotEmpty()) {
+                    item {
+                        OutlinedButton(onClick = viewModel::connectAllHosts, enabled = state.hosts.any { it.canConnect }, modifier = Modifier.fillMaxWidth()) {
+                            Text("Connect all hosts")
+                        }
+                    }
+                }
                 if (state.hosts.isEmpty()) item { Text("Add a Linux or macOS host running Python 3 and tmux to create your first workspace.", modifier = Modifier.padding(vertical = 16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 items(state.hosts, key = { it.profile.id }) { host ->
                     OutlinedButton(onClick = { viewModel.selectHost(host.profile.id) }, shape = RoundedCornerShape(3.dp), contentPadding = PaddingValues(12.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
@@ -155,7 +166,8 @@ fun HostWorkspaceScreen(
             if (state.selectedFolder == null) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("Workspaces", style = MaterialTheme.typography.titleMedium)
-                    TextButton(onClick = { viewModel.selectFolder("__sessions") }) { Text("+ Terminal") }
+                    TextButton(onClick = { viewModel.selectFolder("__sessions") }) { Text("tmux sessions") }
+                    TextButton(onClick = { newTerminal = "" }, enabled = !state.isCreating) { Text("+ Terminal") }
                 }
                 LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)) {
                     if (state.folders.isEmpty()) item { Text("No workspaces yet. Discover or start a terminal to add one.", modifier = Modifier.padding(vertical = 16.dp)) }

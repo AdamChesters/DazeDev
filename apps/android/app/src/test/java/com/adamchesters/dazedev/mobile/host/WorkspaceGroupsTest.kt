@@ -6,6 +6,35 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class WorkspaceGroupsTest {
+    @Test fun joiningTmuxReplacesOnlyTheSavedShellTarget() {
+        val profile = SharedProfile.empty()
+        val shell =
+            JSONObject()
+                .put("name", "plain")
+                .put("agent", "shell")
+                .put("id", "")
+                .put("stamp", "")
+        profile.addSession("host", "fingerprint", shell, "/old")
+        val row =
+            profile
+                .folders()
+                .single()
+                .rows
+                .single()
+        assertTrue(row.plainShell)
+        val session =
+            com.adamchesters.dazedev.mobile.tmux
+                .TmuxSession("work", 1, 0, 0, "bash", "$2", "stamp")
+        assertTrue(profile.rebindPaneSession(row.paneId, session.id, session.stamp, session))
+        val updated =
+            SharedProfile(profile.document)
+                .folders()
+                .single()
+                .rows
+                .single()
+        assertEquals(row.copy(sessionId = "$2", stamp = "stamp", name = "work", directory = "", plainShell = false), updated)
+    }
+
     @Test fun sixtySixClonesRemainReadableAfterReload() {
         val source = source()
         val folder = source.folders().single()

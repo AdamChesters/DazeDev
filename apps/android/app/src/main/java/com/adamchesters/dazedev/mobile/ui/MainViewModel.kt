@@ -43,7 +43,8 @@ class MainViewModel(
     val terminalLink = terminal.link
     private val connections = ConnectionController(ui, registry, terminal)
     private val workspace = WorkspaceController(ui, registry, store, viewModelScope, terminal, connections::connect, connections::showHosts)
-    private val sessions = SessionController(ui, registry, store, viewModelScope, terminal, workspace)
+    val terminalHosts = registry.hosts
+    val sessions = SessionController(ui, registry, store, viewModelScope, terminal, workspace)
     private val updates = UpdateController(ui, viewModelScope, store, PublicReleaseCatalog, BuildConfig.VERSION_NAME, downloads = java.io.File(application.cacheDir, "updates"))
     private val hostKeys = HostKeyController(ui, registry, viewModelScope, (application as DazeDevApplication)::knownHosts)
     private val contentFiles = ContentFiles(application)
@@ -61,7 +62,7 @@ class MainViewModel(
     init {
         connections.workspace = workspace
         terminal.connect = { connections.connect(it, "") }
-        terminal.rebindPane = workspace::rebindPane
+        terminal.rebindPane = { pane, session -> workspace.rebindPane(pane, session) }
         terminal.keepOtherSize = { ui.value.keepOtherSize }
         terminal.wrapStream = { h, id, name, stream -> AlertingTerminal(stream, alerts.watcher(h, id, name)) }
         terminal.opened = alerts::clear
@@ -156,6 +157,13 @@ class MainViewModel(
 
     fun dismissGroupConnect() = workspace.dismissGroupConnect()
 
+    fun connectAllHosts() = workspace.connectAllHosts()
+
+    fun skipHost() {
+        ui.value.groupConnectionHost?.let { if (registry.entry(it)?.phase == ConnectionPhase.Connecting) registry.cancel(it) }
+        workspace.nextGroupConnection()
+    }
+
     fun connectGroupHosts() = workspace.connectGroupHosts()
 
     fun cloneToLocalGroup(
@@ -184,9 +192,10 @@ class MainViewModel(
         val s = ui.value
         when {
             s.screen is Screen.Terminal -> leaveTerminal()
+            s.groupConnectionHost != null -> cancelConnection()
             s.screen == Screen.Hosts -> Unit
             s.localGroupId == null && s.connectionPhase != ConnectionPhase.Connected -> cancelConnection()
-            s.groupConnectionHost != null || s.pendingTerminalConnection != null -> cancelConnection()
+            s.pendingTerminalConnection != null -> cancelConnection()
             s.selectedFolder != null -> selectFolder(null)
             else -> showHosts()
         }

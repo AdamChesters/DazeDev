@@ -72,6 +72,14 @@ class WorkspaceController(
         groupConnectQueue = emptyList()
     }
 
+    fun connectAllHosts() {
+        if (ui.value.screen != Screen.Hosts || ui.value.groupConnectionHost != null) return
+        val (automatic, interactive) = ui.value.hosts.connectionBatch { registry.entry(it)?.unattended == true }
+        automatic.forEach { connect(it.profile, "") }
+        groupConnectQueue = interactive.map { it.profile.id }
+        nextGroupConnection()
+    }
+
     fun connectGroupHosts() {
         groupConnectQueue =
             ui.value
@@ -83,7 +91,7 @@ class WorkspaceController(
     }
 
     fun nextGroupConnection() {
-        groupConnectQueue = groupConnectQueue.filter { registry.entry(it)?.phase != ConnectionPhase.Connected }
+        groupConnectQueue = groupConnectQueue.filter { registry.entry(it)?.let { host -> host.phase == ConnectionPhase.Disconnected && !host.reconnecting } == true }
         val id = groupConnectQueue.firstOrNull()
         if (id == null) {
             ui.update { it.copy(groupConnectionHost = null) }
@@ -180,9 +188,10 @@ class WorkspaceController(
     fun rebindPane(
         pane: String,
         session: TmuxSession,
+        replace: Boolean = false,
     ) {
         if (ui.value.localGroupId != null) {
-            if (localGroups.rebindPaneSession(pane, session.id, session.stamp)) saveLocalGroups()
+            if (localGroups.rebindPaneSession(pane, session.id, session.stamp, session.takeIf { replace })) saveLocalGroups()
             return
         }
         val owner = current() ?: return
@@ -190,7 +199,7 @@ class WorkspaceController(
         scope.launch {
             try {
                 val draft = SharedProfile(shared.document)
-                if (draft.rebindPaneSession(pane, session.id, session.stamp)) registry.save(owner, draft)
+                if (draft.rebindPaneSession(pane, session.id, session.stamp, session.takeIf { replace })) registry.save(owner, draft)
             } catch (e: Exception) {
                 ui.message("The terminal opened, but its saved workspace entry was not updated. ${e.message.orEmpty()}")
             }
@@ -239,3 +248,10 @@ class WorkspaceController(
         }
     }
 }
+
+internal fun List<HostSummary>.connectionBatch(unattended: (String) -> Boolean) =
+    filter { it.canConnect }.partition {
+        val profile = it.profile
+        profile.authMethod == AuthMethod.TailscaleSsh ||
+            (profile.authMethod == AuthMethod.PrivateKey && (profile.rememberPassphrase || unattended(profile.id)))
+    }

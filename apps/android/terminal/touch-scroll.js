@@ -1,12 +1,19 @@
 export function installTouchScroll(element, { lineHeight, scroll, select }) {
   let gesture = null;
   let timer = null;
+  let frame = null;
   const stop = () => {
+    if (frame !== null) cancelAnimationFrame(frame);
+    frame = null;
     clearTimeout(timer);
     timer = null;
     gesture = null;
   };
   const down = (event) => {
+    if (frame !== null) {
+      stop();
+      event.preventDefault();
+    }
     if (event.pointerType !== "touch") return;
     if (gesture) {
       stop();
@@ -44,30 +51,54 @@ export function installTouchScroll(element, { lineHeight, scroll, select }) {
     // CSS pixels per millisecond. Track slow drags directly and cap fast swipes at 3x.
     const speed = Math.abs(gesture.velocity);
     const gain = 1 + 2 * Math.min(1, Math.max(0, speed - 0.2));
-    gesture.remainder += distance * gain;
+    gesture.releaseSpeed = gesture.velocity * gain;
+    drag(gesture, distance * gain, event);
     gesture.lastTime = event.timeStamp;
     gesture.lastY = event.clientY;
+  };
+  function drag(state, pixels, event) {
+    state.remainder += pixels;
     const height = Math.max(1, lineHeight());
-    const lines = Math.trunc(gesture.remainder / height);
+    const lines = Math.trunc(state.remainder / height);
     if (lines) {
-      gesture.remainder -= lines * height;
+      state.remainder -= lines * height;
       scroll(lines, event);
     }
-  };
+  }
   const up = (event) => {
-    if (gesture?.id === event.pointerId) stop();
+    if (gesture?.id !== event.pointerId) return;
+    const state = gesture;
+    stop();
+    if (event.type !== "pointerup" || !state.scrolling ||
+        event.timeStamp - state.lastTime > 70 || Math.abs(state.velocity) < 0.35) return;
+    let velocity = Math.max(-5, Math.min(5, state.releaseSpeed));
+    let last = event.timeStamp;
+    const coast = (now) => {
+      frame = null;
+      const dt = Math.max(0, now - last);
+      if (dt > 100) return;
+      last = now;
+      // Integrate exponential decay so refresh rate does not change the distance.
+      const decay = Math.exp(-dt / 250);
+      drag(state, velocity * 250 * (1 - decay), event);
+      velocity *= decay;
+      if (Math.abs(velocity) > 0.05) frame = requestAnimationFrame(coast);
+    };
+    frame = requestAnimationFrame(coast);
   };
   element.addEventListener("pointerdown", down);
   element.addEventListener("pointermove", move, { passive: false });
   element.addEventListener("pointerup", up);
   element.addEventListener("pointercancel", up);
-  return () => {
+  const dispose = () => {
     stop();
     element.removeEventListener("pointerdown", down);
     element.removeEventListener("pointermove", move);
     element.removeEventListener("pointerup", up);
     element.removeEventListener("pointercancel", up);
   };
+  dispose.stop = stop;
+  return dispose;
 }
 
 // Turns dragged rows into whole wheel steps and keeps the remainder.

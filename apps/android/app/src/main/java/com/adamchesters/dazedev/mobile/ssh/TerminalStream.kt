@@ -51,7 +51,14 @@ class TerminalStream(
         rows: Int,
         browser: JSONObject? = null,
         ignoreSize: Boolean = false,
+        shellDirectory: String? = null,
     ) {
+        if (shellDirectory != null) {
+            require(id.isEmpty() && (shellDirectory.isEmpty() || shellDirectory.startsWith('/')))
+            val shell = "import os,sys; os.chdir(sys.argv[1] or os.path.expanduser('~')); sh=os.environ.get('SHELL') or '/bin/sh'; os.execl(sh,sh,'-i')"
+            start("exec python3 -I -c ${ShellQuoter.quote(shell)} ${ShellQuoter.quote(shellDirectory)}", browser, cols, rows, null)
+            return
+        }
         require(Regex("\\$[0-9]+").matches(id) && stamp.isNotBlank()) { "Refresh this session before attaching." }
         // Set a session default only. tmux -o preserves an explicit mouse off on reconnect.
         val script =
@@ -66,6 +73,16 @@ class TerminalStream(
             os.execvp('tmux',tmux+['-u','attach-session']+flags+target)
             """.trimIndent()
         val attachCommand = "exec python3 -I -u -c ${ShellQuoter.quote(script)} ${ShellQuoter.quote(socket)} ${ShellQuoter.quote(id)} ${ShellQuoter.quote(stamp)} ${if (ignoreSize) "1" else "0"}"
+        start(attachCommand, browser, cols, rows, Triple(socket, id, stamp))
+    }
+
+    private suspend fun start(
+        attachCommand: String,
+        browser: JSONObject?,
+        cols: Int,
+        rows: Int,
+        target: Triple<String, String, String>?,
+    ) {
         val command =
             if (browser == null) {
                 attachCommand
@@ -98,7 +115,7 @@ class TerminalStream(
             scope.cancel()
             return
         }
-        attached = Triple(socket, id, stamp)
+        attached = target
         _connected.value = true
         // One owner completes each packet before resize or disconnect can run.
         scope.launch(Dispatchers.IO) {

@@ -59,7 +59,7 @@ class BroadcastController(
         val s = ui.value
         val open =
             listOfNotNull(
-                s.selectedSessionId?.let { id ->
+                s.selectedSessionId?.takeIf { it.isNotBlank() }?.let { id ->
                     val h = registry.entry(s.selectedTargetHost)
                     BroadcastCandidate("${s.selectedTargetLabel} / ${s.selectedSessionName.orEmpty()}", h?.profile?.id, h?.fingerprint.orEmpty(), id, s.selectedStamp.orEmpty())
                 },
@@ -68,7 +68,7 @@ class BroadcastController(
         fun rows(
             rows: List<TerminalRow>,
             workspace: String,
-        ) = rows.map { row ->
+        ) = rows.filterNot { it.plainShell }.map { row ->
             val target = s.destination(row)
             BroadcastCandidate("${target.label} / $workspace / ${row.name}", target.host?.profile?.id, row.hostKey, row.sessionId, row.stamp)
         }

@@ -58,6 +58,7 @@ fun ConnectionScreen(
     onPickPrivateKey: () -> Unit,
     onConnect: (ConnectionProfile, String) -> Unit,
     onCancel: () -> Unit,
+    onSkip: () -> Unit,
     onRemove: () -> Unit = {},
 ) {
     val savedProfile = uiState.profile
@@ -343,6 +344,7 @@ fun ConnectionScreen(
                     .widthIn(max = 600.dp)
                     .fillMaxWidth(),
         )
+        if (uiState.groupConnectionHost != null) OutlinedButton(onClick = onSkip) { Text("Skip this host") }
         if (isConnecting) OutlinedButton(onClick = onCancel) { Text("Cancel connection") }
         if (!isConnecting && uiState.pendingTerminalConnection == null && uiState.groupConnectionHost == null && uiState.hosts.any { it.profile.id == savedProfile.id }) {
             RemoveHostButton(savedProfile.name.ifBlank { savedProfile.host }, onRemove)

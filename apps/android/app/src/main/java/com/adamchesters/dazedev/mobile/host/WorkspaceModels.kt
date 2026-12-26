@@ -9,7 +9,7 @@ data class TerminalRow(
     val hostKey: String,
     val directory: String,
     val hostDetails: HostReference? = null,
-    /** A desktop plain shell: it runs inside the desktop app, with no tmux session to join. */
+    /** Opening a plain terminal starts a fresh SSH shell on this device. */
     val plainShell: Boolean = false,
 )
 
