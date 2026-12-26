@@ -18,7 +18,7 @@ The record is written by the person who tested the APK on a physical phone:
 The script checks that the APK's version matches the record, that the signature verifies with
 APK Signature Scheme v3 and is not the Android debug key, and that every recorded check passed.
 It prints "READY TO PUBLISH" and the SHA256SUMS line for the published file name
-(DazeDev-Mobile-<versionName>.apk) only when all of that holds.
+(DazeDev-Mobile-<release version>.apk) only when all of that holds.
 """
 import argparse
 import datetime
@@ -117,7 +117,10 @@ def main():
         return 1
     print(f"Tested on {record['device']} (Android {record['androidVersion']}) by {record['tester']} on {record['date']}; {len(record['checks'])} checks passed.")
     print("READY TO PUBLISH")
-    print(f"SHA256SUMS line: {digest}  DazeDev-Mobile-{version_name}.apk")
+    # Earlier updaters expect the public alpha tag and filename without the test revision.
+    release = re.fullmatch(r"([0-9]+[.][0-9]+[.][0-9]+-alpha[.][0-9]+)[.](?:0[1-9]|[1-9][0-9]+)", version_name)
+    public_version = release.group(1) if release else version_name
+    print(f"SHA256SUMS line: {digest}  DazeDev-Mobile-{public_version}.apk")
     return 0
 
 

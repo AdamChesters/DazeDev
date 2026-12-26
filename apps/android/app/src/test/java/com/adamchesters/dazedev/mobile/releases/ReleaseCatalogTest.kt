@@ -31,6 +31,21 @@ class ReleaseCatalogTest {
         size: Int = 100,
     ) = JSONObject().put("name", name).put("size", size).put("browser_download_url", "https://github.com/AdamChesters/DazeDev/releases/download/$tag/$name")
 
+    @Test fun draftRevisionsRecognizeLaterReleasesWithoutReinstallingTheirOwnSeries() {
+        val base = "0.1.0-alpha.19"
+        val catalog = JSONArray().put(release(base)).toString()
+        assertEquals(base, findMobileUpdate(catalog, "0.1.0-alpha.18")?.version)
+        assertNull(findMobileUpdate(catalog, "$base.01"))
+        val revised = JSONArray().put(release("$base.01")).toString()
+        assertEquals("$base.01", findMobileUpdate(revised, base)?.version)
+        assertNull(findMobileUpdate(revised, "$base.02"))
+        val next = JSONArray().put(release("0.1.0-alpha.21")).toString()
+        for (revision in listOf("01", "02", "10")) {
+            assertEquals("0.1.0-alpha.21", findMobileUpdate(next, "$base.$revision")?.version)
+        }
+        assertNull(findMobileUpdate(next, "0.1.0-alpha.019"))
+    }
+
     @Test fun desktopReleasesWithoutAnApkCannotPromptAnAndroidUpdate() {
         val json =
             JSONArray()

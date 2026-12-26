@@ -121,7 +121,10 @@ private data class Version(
         fun parse(value: String): Version? {
             val match = Regex("^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?(?:\\+[0-9A-Za-z.-]+)?$").matchEntire(value) ?: return null
             val core = (1..3).map { match.groupValues[it].toIntOrNull() ?: return null }
-            val pre = match.groupValues[4].takeIf { it.isNotEmpty() }?.split('.') ?: emptyList()
+            // Draft APKs add a padded revision to the public alpha number, e.g. alpha.19.01.
+            val label = match.groupValues[4]
+            val normalized = if (label.matches(Regex("""alpha[.](0|[1-9][0-9]*)[.]0[1-9]"""))) label.dropLast(2) + label.last() else label
+            val pre = normalized.takeIf { it.isNotEmpty() }?.split('.') ?: emptyList()
             if (pre.any { it.length > 1 && it.all(Char::isDigit) && it.startsWith('0') }) return null
             return Version(core, pre)
         }

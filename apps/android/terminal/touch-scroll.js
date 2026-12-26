@@ -19,7 +19,7 @@ export function installTouchScroll(element, { lineHeight, scroll, select }) {
       stop();
       return;
     }
-    gesture = { id: event.pointerId, x: event.clientX, y: event.clientY,
+    gesture = { origin: event, id: event.pointerId, x: event.clientX, y: event.clientY,
       lastY: event.clientY, lastTime: event.timeStamp, velocity: 0,
       remainder: 0, scrolling: false, selecting: false };
     timer = setTimeout(() => {
@@ -38,9 +38,15 @@ export function installTouchScroll(element, { lineHeight, scroll, select }) {
         return;
       }
       gesture.scrolling = true;
+      // Capture only after committing to a drag, leaving taps and selection alone.
+      if (element.hasPointerCapture?.(event.pointerId) === false &&
+          event.buttons !== 0) element.setPointerCapture(event.pointerId);
     }
     event.preventDefault();
     const distance = gesture.lastY - event.clientY;
+    // A finger sliding along the edge can produce repeated identical Y samples.
+    // Keep the time of the last real movement so a deliberate pause still stops.
+    if (distance === 0) return;
     const elapsed = event.timeStamp - gesture.lastTime;
     if (elapsed > 0) {
       // Smooth short samples without carrying speed across a pause or reversal.
@@ -48,39 +54,45 @@ export function installTouchScroll(element, { lineHeight, scroll, select }) {
       const weight = gesture.velocity * sample > 0 ? Math.min(1, elapsed / 40) : 1;
       gesture.velocity += weight * (sample - gesture.velocity);
     }
-    // CSS pixels per millisecond. Track slow drags directly and cap fast swipes at 3x.
+    // CSS pixels per millisecond. Track slow drags directly and keep the old low-speed curve, then reach 6x at 1.2 px/ms.
     const speed = Math.abs(gesture.velocity);
-    const gain = 1 + 2 * Math.min(1, Math.max(0, speed - 0.2));
+    const ramp = Math.min(1, Math.max(0, speed - 0.2));
+    const gain = 1 + 2 * ramp + 6 * Math.max(0, ramp - 0.5);
     gesture.releaseSpeed = gesture.velocity * gain;
-    drag(gesture, distance * gain, event);
+    drag(gesture, distance * gain);
     gesture.lastTime = event.timeStamp;
     gesture.lastY = event.clientY;
   };
-  function drag(state, pixels, event) {
+  function drag(state, pixels) {
     state.remainder += pixels;
     const height = Math.max(1, lineHeight());
     const lines = Math.trunc(state.remainder / height);
     if (lines) {
       state.remainder -= lines * height;
-      scroll(lines, event);
+      scroll(lines, state.origin);
     }
   }
   const up = (event) => {
     if (gesture?.id !== event.pointerId) return;
     const state = gesture;
     stop();
-    if (event.type !== "pointerup" || !state.scrolling ||
-        event.timeStamp - state.lastTime > 70 || Math.abs(state.velocity) < 0.35) return;
-    let velocity = Math.max(-5, Math.min(5, state.releaseSpeed));
+    if (!state.scrolling || event.timeStamp - state.lastTime > 70 || Math.abs(state.velocity) < 0.35) return;
+    if (event.type === "pointercancel") {
+      // Android may cancel a fling at the WebView boundary. Respect other cancels.
+      const bounds = element.getBoundingClientRect();
+      const atEdge = state.velocity < 0 ? state.lastY >= bounds.bottom - 8 : state.lastY <= bounds.top + 8;
+      if (!atEdge) return;
+    }
+    let velocity = Math.max(-10, Math.min(10, state.releaseSpeed));
     let last = event.timeStamp;
     const coast = (now) => {
       frame = null;
-      const dt = Math.max(0, now - last);
-      if (dt > 100) return;
+      // A delayed frame should neither end a fling nor dump a backlog of wheels.
+      const dt = Math.min(50, Math.max(0, now - last));
       last = now;
       // Integrate exponential decay so refresh rate does not change the distance.
       const decay = Math.exp(-dt / 250);
-      drag(state, velocity * 250 * (1 - decay), event);
+      drag(state, velocity * 250 * (1 - decay));
       velocity *= decay;
       if (Math.abs(velocity) > 0.05) frame = requestAnimationFrame(coast);
     };

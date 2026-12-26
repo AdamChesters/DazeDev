@@ -666,12 +666,12 @@ screen.addEventListener("pointerup", (event) => {
 screen.addEventListener("pointercancel", () => (tapStart = null));
 const disposeTouchScroll = installTouchScroll(screen, {
   lineHeight: () => screen.getBoundingClientRect().height / term.rows,
-  scroll: (lines, event) => {
+  scroll: (lines, origin) => {
     window.daze.clearSelection();
     if (term.modes.mouseTrackingMode !== "none") {
       const events = wheelRows.add(lines);
       if (events) {
-        wheel(Math.sign(events), event.clientX, event.clientY, Math.abs(events));
+        wheel(Math.sign(events), origin.clientX, origin.clientY, Math.abs(events));
       }
     } else if (term.buffer.active.type === "alternate") {
       const now = Date.now();

@@ -7,9 +7,14 @@ const { installTouchScroll, wheelAccumulator } = await import(`data:text/javascr
 function setup() {
   const element = new EventTarget();
   const lines = [];
+  const targets = [];
+  const captures = [];
+  element.hasPointerCapture = () => false;
+  element.setPointerCapture = (id) => captures.push(id);
+  element.getBoundingClientRect = () => ({ top: 0, bottom: 400 });
   let selections = 0;
   const dispose = installTouchScroll(element, {
-    lineHeight: () => 20, scroll: (n) => lines.push(n), select: () => selections++,
+    lineHeight: () => 20, scroll: (n, origin) => { lines.push(n); targets.push([origin.clientX, origin.clientY]); }, select: () => selections++,
   });
   let time = 0;
   const send = (type, x, y, pointerType = "touch", pointerId = 1, elapsed = 500) => {
@@ -20,7 +25,7 @@ function setup() {
     element.dispatchEvent(event);
     return event;
   };
-  return { lines, send, dispose, selections: () => selections };
+  return { lines, targets, captures, send, dispose, selections: () => selections };
 }
 test("drag down scrolls into history; reverse drag returns toward live output", () => {
   const f = setup();
@@ -68,7 +73,7 @@ test("wheel steps send one event per three scaled rows and keep the remainder", 
   assert.equal(wheel.add(2), 0);
   assert.equal(wheel.add(1), 1);
 });
-test("scroll callback receives the touch event for wheel coordinates", () => {
+test("scroll callback keeps the initial touch coordinates", () => {
   const element = new EventTarget();
   const seen = [];
   installTouchScroll(element, { lineHeight: () => 10, scroll: (n, e) => seen.push([n, e.clientX, e.clientY]), select: () => {} });
@@ -80,11 +85,11 @@ test("scroll callback receives the touch event for wheel coordinates", () => {
   };
   send("pointerdown", 20, 100);
   send("pointermove", 20, 140);
-  assert.deepEqual(seen, [[-4, 20, 140]]);
+  assert.deepEqual(seen, [[-4, 20, 100]]);
 });
 
-test("slow, medium and fast swipes scale from 1x to 3x in either direction", () => {
-  for (const [dy, steps] of [[2, 1], [7, 7], [12, 18], [16, 24]]) {
+test("slow, medium and fast swipes scale from 1x to 6x in either direction", () => {
+  for (const [dy, steps] of [[2, 1], [7, 7], [12, 36], [16, 48]]) {
     const f = setup();
     const wheel = wheelAccumulator();
     f.send("pointerdown", 50, 100);
@@ -103,7 +108,7 @@ test("slow corrections after a quick swipe stay precise", () => {
   f.send("pointermove", 50, 220, "touch", 1, 60);
   f.send("pointermove", 50, 240, "touch", 1, 200);
   f.send("pointermove", 50, 220, "touch", 1, 200);
-  assert.deepEqual(f.lines, [-18, -1, 1]);
+  assert.deepEqual(f.lines, [-36, -1, 1]);
   f.dispose();
 });
 
@@ -143,6 +148,42 @@ test("flings decelerate, stop on contact or input, and ignore slow releases", ()
     input.dispose.stop();
     assert.equal(next, null);
     input.dispose();
+  } finally {
+    delete globalThis.requestAnimationFrame;
+    delete globalThis.cancelAnimationFrame;
+  }
+});
+
+test("output, prompt and edge releases keep the same target and momentum", () => {
+  let next;
+  globalThis.requestAnimationFrame = (callback) => { next = callback; return 1; };
+  globalThis.cancelAnimationFrame = () => { next = null; };
+  try {
+    const swipe = (start, type = "pointerup", pause = 5) => {
+      const f = setup();
+      f.send("pointerdown", 40, start, "touch", 1, 0);
+      f.send("pointermove", 45, start + 120, "touch", 1, 60);
+      f.send("pointermove", 50, start + 120, "touch", 1, 5);
+      f.send(type, 50, start + 120, "touch", 1, pause);
+      assert.deepEqual(f.captures, [1]);
+      // The first frame is late enough to trigger the old abrupt cutoff.
+      for (let t = 200; next && t < 3000; t += 16) {
+        const callback = next;
+        next = null;
+        callback(t);
+      }
+      assert.equal(next, null);
+      assert.ok(f.targets.every(([x, y]) => x === 40 && y === start));
+      f.dispose();
+      return f.lines;
+    };
+    const inside = swipe(100);
+    assert.ok(inside.length > 5);
+    assert.equal(inside.reduce((sum, n) => sum + n, 0), -160);
+    assert.deepEqual(swipe(250), inside);
+    assert.deepEqual(swipe(300), inside);
+    assert.deepEqual(swipe(280, "pointercancel"), inside);
+    assert.deepEqual(swipe(280, "pointerup", 90), [-36]);
   } finally {
     delete globalThis.requestAnimationFrame;
     delete globalThis.cancelAnimationFrame;

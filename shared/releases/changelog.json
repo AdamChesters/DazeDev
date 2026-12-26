@@ -1,17 +1,10 @@
 [
   {
     "platform": "mobile",
-    "version": "0.1.0-alpha.20",
-    "date": "2026-12-26",
-    "channel": "development",
-    "notes": "Terminal controls and smoother scrolling\n\n• Tap Connect all hosts on the home screen. Sign in to hosts that need a password or passphrase, or skip them for now.\n• Choose a plain SSH shell or a persistent tmux session when adding a terminal. Closing a plain shell can stop its programs.\n• Tap tmux inside a terminal to join, create or end sessions on that host. Detach leaves the session running. End session stops it for everyone.\n• Slow drags stay precise. Fast swipes accelerate up to 3× and coast after you lift your finger. Touch the terminal or type to stop. tmux mouse tracking defaults to on and respects an explicit off setting."
-  },
-  {
-    "platform": "mobile",
     "version": "0.1.0-alpha.19",
     "date": "2026-12-26",
     "channel": "development",
-    "notes": "Faster terminal scrolling\n\n• Drag slowly for fine control. As you swipe faster, scrolling speeds up smoothly to as much as three times the previous rate. Lift your finger to stop.\n• Opening a terminal now turns on tmux mouse tracking by default so you can scroll through history and full-screen apps. If you turn mouse off in tmux settings, it stays off when you reconnect. The setting applies to everyone attached to that session."
+    "notes": "Faster scrolling and terminal controls\n\n• Drag slowly for precise scrolling or swipe quickly for up to 6× speed. Fast swipes coast after release, even when your finger crosses the prompt. Touch the terminal or type to stop.\n• tmux mouse tracking turns on by default. If you switch it off for a session, it stays off when you reconnect.\n• The updater now recognizes numbered alpha revisions such as 19.01.\n• Tap Connect all hosts on the home screen. Sign in when prompted or skip a host and continue.\n• Choose a plain SSH shell or a persistent tmux session when adding a terminal. Closing a plain shell can stop its programs.\n• Tap tmux inside a terminal to create, join or end sessions on that host. Detach leaves a session running. End session closes its windows for everyone."
   },
   {
     "platform": "mobile",
