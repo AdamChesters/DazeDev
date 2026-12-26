@@ -557,7 +557,7 @@ for (const [i, handle] of handles.entries()) {
 // desktop: tmux passes them to apps that use the mouse and scrolls otherwise.
 // Wheel events are never sent with mouse tracking off, because xterm would turn
 // them into arrow keys.
-const wheelRows = wheelAccumulator(3);
+const wheelRows = wheelAccumulator();
 let wheelNet = 0,
   wheeling = false,
   hintAt = 0,

@@ -22,8 +22,8 @@ android {
         applicationId = "com.adamchesters.dazedev.mobile"
         minSdk = 28
         targetSdk = 36
-        versionCode = 19
-        versionName = "0.1.0-alpha.18"
+        versionCode = 20
+        versionName = "0.1.0-alpha.19"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

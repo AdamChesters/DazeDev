@@ -1,6 +1,13 @@
 [
   {
     "platform": "mobile",
+    "version": "0.1.0-alpha.19",
+    "date": "2026-12-26",
+    "channel": "development",
+    "notes": "Faster terminal scrolling\n\n• Drag slowly for fine control. As you swipe faster, scrolling speeds up smoothly to as much as three times the previous rate. Lift your finger to stop.\n• Opening a terminal now turns on tmux mouse tracking by default so you can scroll through history and full-screen apps. If you turn mouse off in tmux settings, it stays off when you reconnect. The setting applies to everyone attached to that session."
+  },
+  {
+    "platform": "mobile",
     "version": "0.1.0-alpha.18",
     "date": "2026-12-10",
     "channel": "development",

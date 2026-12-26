@@ -13,7 +13,8 @@ export function installTouchScroll(element, { lineHeight, scroll, select }) {
       return;
     }
     gesture = { id: event.pointerId, x: event.clientX, y: event.clientY,
-      lastY: event.clientY, remainder: 0, scrolling: false, selecting: false };
+      lastY: event.clientY, lastTime: event.timeStamp, velocity: 0,
+      remainder: 0, scrolling: false, selecting: false };
     timer = setTimeout(() => {
       if (!gesture) return;
       gesture.selecting = true;
@@ -32,7 +33,19 @@ export function installTouchScroll(element, { lineHeight, scroll, select }) {
       gesture.scrolling = true;
     }
     event.preventDefault();
-    gesture.remainder += gesture.lastY - event.clientY;
+    const distance = gesture.lastY - event.clientY;
+    const elapsed = event.timeStamp - gesture.lastTime;
+    if (elapsed > 0) {
+      // Smooth short samples without carrying speed across a pause or reversal.
+      const sample = distance / elapsed;
+      const weight = gesture.velocity * sample > 0 ? Math.min(1, elapsed / 40) : 1;
+      gesture.velocity += weight * (sample - gesture.velocity);
+    }
+    // CSS pixels per millisecond. Track slow drags directly and cap fast swipes at 3x.
+    const speed = Math.abs(gesture.velocity);
+    const gain = 1 + 2 * Math.min(1, Math.max(0, speed - 0.2));
+    gesture.remainder += distance * gain;
+    gesture.lastTime = event.timeStamp;
     gesture.lastY = event.clientY;
     const height = Math.max(1, lineHeight());
     const lines = Math.trunc(gesture.remainder / height);

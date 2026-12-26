@@ -138,6 +138,16 @@ class HostIntegrationTest {
                 assertTrue(stream.send("printf 'INTERRUPTED_OK\\n'\r".toByteArray()))
                 interruption.await()
                 assertFalse(interrupted.contains("WAIT_DONE"))
+                val sessionArgs = JSONObject().put("session", session.getString("id")).put("stamp", session.getString("stamp"))
+
+                fun mouse(options: JSONArray): String = (0 until options.length()).map { options.getJSONObject(it) }.first { it.getString("name") == "mouse" }.getString("local")
+
+                val initial = client.request("tmux_settings_read", sessionArgs) as JSONObject
+                assertEquals("on", mouse(initial.getJSONArray("options")))
+                client.request(
+                    "tmux_settings_apply",
+                    JSONObject(sessionArgs.toString()).put("revision", initial.getString("revision")).put("name", "mouse").put("value", "off"),
+                )
                 val second = TerminalStream(ssh, scope)
                 try {
                     // A client attached with ignore-size must not resize the window for the first one.
@@ -178,7 +188,8 @@ class HostIntegrationTest {
                     assertEquals(1, (client.request("sessions") as JSONArray).length())
                 }
                 client.request("rename", JSONObject(target.toString()).put("name", args.getString("name") + "-renamed"))
-                val settings = client.request("tmux_settings_read", JSONObject().put("session", session.getString("id")).put("stamp", session.getString("stamp"))) as JSONObject
+                val settings = client.request("tmux_settings_read", sessionArgs) as JSONObject
+                assertEquals("off", mouse(settings.getJSONArray("options")))
                 assertTrue(settings.getString("revision").isNotBlank())
                 client.request("destroy", target)
                 try {

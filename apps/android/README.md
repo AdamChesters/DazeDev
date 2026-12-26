@@ -42,7 +42,7 @@ Terminal font (host list) chooses between Cascadia Mono, which comes with the ap
 
 Terminal size decides which device sets a tmux window's size. Follow this phone resizes the window for every attached device while the phone is active. Keep the other devices' size leaves desktop windows as they are (tmux 3.2 or newer). Opening the on-screen keyboard never resizes the window; the view scrolls to keep the cursor visible.
 
-Dragging a terminal scrolls it. With tmux mouse on, drags become mouse-wheel scrolls, as on desktop; turn tmux mouse on in Settings to scroll full-screen apps. Rotation and short app switches keep the terminal; after two minutes in the background it detaches while the host connection stays for the background time, so it reopens quickly on return. Links that a host opens ask first; links tapped in terminal output open the link sheet. Private screen blocks screenshots and the Recents preview.
+Swipe down to see older output and up to return to live output. Slow drags follow your finger. Fast swipes scroll up to three times as far. Android turns on tmux mouse tracking when you open a session unless that session explicitly sets mouse to off. This affects everyone attached to the same session. You can turn it off in tmux settings. Rotation and short app switches keep the terminal; after two minutes in the background it detaches while the host connection stays for the background time, so it reopens quickly on return. Links that a host opens ask first; links tapped in terminal output open the link sheet. Private screen blocks screenshots and the Recents preview.
 
 Release gate: no APK is published without a passing test on a physical phone. Install the exact signed release APK on a phone, test it, and write a record such as:
 

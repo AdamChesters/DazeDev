@@ -53,7 +53,18 @@ class TerminalStream(
         ignoreSize: Boolean = false,
     ) {
         require(Regex("\\$[0-9]+").matches(id) && stamp.isNotBlank()) { "Refresh this session before attaching." }
-        val script = "import subprocess,sys,os; a=['tmux']+(['-L',sys.argv[1]] if sys.argv[1] else []); s=subprocess.check_output(a+['display-message','-p','-t',sys.argv[2],'#{pid}:#{start_time}:#{session_created}'],text=True).strip(); assert s==sys.argv[3], 'Session ended or restarted. Go back and open it again.'; os.execvp('tmux',a+['-u','attach-session']+(['-f','ignore-size'] if sys.argv[4]=='1' else [])+['-t',sys.argv[2]])"
+        // Set a session default only. tmux -o preserves an explicit mouse off on reconnect.
+        val script =
+            """
+            import os,subprocess,sys
+            tmux=['tmux']+(['-L',sys.argv[1]] if sys.argv[1] else [])
+            target=['-t',sys.argv[2]]
+            stamp=subprocess.check_output(tmux+['display-message','-p']+target+['#{pid}:#{start_time}:#{session_created}'],text=True).strip()
+            if stamp!=sys.argv[3]: raise SystemExit('Session ended or restarted. Go back and open it again.')
+            subprocess.run(tmux+['set-option','-qo']+target+['mouse','on'])
+            flags=['-f','ignore-size'] if sys.argv[4]=='1' else []
+            os.execvp('tmux',tmux+['-u','attach-session']+flags+target)
+            """.trimIndent()
         val attachCommand = "exec python3 -I -u -c ${ShellQuoter.quote(script)} ${ShellQuoter.quote(socket)} ${ShellQuoter.quote(id)} ${ShellQuoter.quote(stamp)} ${if (ignoreSize) "1" else "0"}"
         val command =
             if (browser == null) {
